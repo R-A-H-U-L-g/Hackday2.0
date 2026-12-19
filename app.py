@@ -146,6 +146,16 @@ st.markdown("""
     .fq-tag-cited { background: #052e16; color: #86efac; border-color: #16a34a; }
     .fq-score { font-family: monospace; color: #fbbf24; font-weight: 700; }
     mark { background: #fde047; color: #111827; padding: 0 2px; border-radius: 3px; }
+    /* Arena-style: action-first hero, clear section rhythm */
+    .fq-hero { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: .2rem; }
+    .fq-hero h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -.01em; }
+    .fq-hero p { margin: .15rem 0 0; }
+    .fq-section {
+        font-size: .76rem; font-weight: 800; letter-spacing: .1em;
+        text-transform: uppercase; color: #94a3b8; margin: .9rem 0 .35rem;
+    }
+    div[data-testid="stTextInput"] input { font-size: 1.05rem; padding: .75rem .9rem; }
+    div[data-testid="stButton"] button { font-weight: 600; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -313,16 +323,8 @@ with st.sidebar:
         help="New folders dropped into data/ appear here automatically.",
     )
 
-    st.markdown("**Try a question**")
-    case_meta = CASE_META.get(st.session_state.case)
-    if case_meta:
-        for i, test in enumerate(case_meta["tests"]):
-            if st.button(test["label"], key=f"demo_{i}", use_container_width=True,
-                         help=test["help"]):
-                _run_query(test["query"])
-                st.session_state.query_box = test["query"]
-    else:
-        st.caption("Custom case — no presets. Type a question on the right.")
+    st.caption("Demo test buttons live on the main screen, right under the "
+               "search bar — one click each.")
 
     # --- Collapsible: evidence inventory + uploads -------------------------
     with st.expander("📁 Evidence & uploads"):
@@ -366,49 +368,38 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# --- Hero -------------------------------------------------------------------
+result = st.session_state.result
 st.markdown(
-    '<div style="display:flex;align-items:center;gap:.7rem;flex-wrap:wrap">'
-    '<h1 style="margin:0">ForensicQuery</h1>'
-    '<span class="fq-chip">FOR06</span></div>',
+    '<div class="fq-hero"><div>'
+    '<h1>ForensicQuery</h1>'
+    '<p style="color:#94a3b8;font-size:.92rem">Ask questions across evidence — '
+    'every claim cited, clean ABSTAIN when evidence is missing.</p>'
+    '</div><span class="fq-chip" style="margin-left:auto">CHALLENGE FOR06</span></div>',
     unsafe_allow_html=True,
 )
-st.caption("Ask questions across evidence — every claim cited, "
-           "clean ABSTAIN when evidence is missing.")
 
 # --- One-line stats / Before-vs-After strip ---------------------------------
-result = st.session_state.result
 docs_n = len({c.source_file for c in all_chunks})
 chunks_n = len(all_chunks)
 saved = st.session_state.queries_run * engine.MANUAL_MIN_PER_QUERY
 if result is not None:
-    after = f'<b>After:</b> answered in <b>{result["stats"]["elapsed_ms"]} ms</b>'
+    after = f'answered in <b>{result["stats"]["elapsed_ms"]} ms</b>'
 else:
-    after = '<b>After:</b> answers in <b>&lt;1 s</b>'
+    after = 'answers in <b>&lt;1 s</b>'
 st.markdown(
     f'<div class="fq-strip">'
     f'📁 <b>{docs_n}</b> files · 📜 <b>{chunks_n}</b> records · '
-    f'📎 <b>{st.session_state.citations_total}</b> citations verified · '
+    f'📎 <b>{st.session_state.citations_total}</b> citations · '
     f'💬 <b>{st.session_state.queries_run}</b> questions · '
-    f'⏱ <b>≈{saved:.1f} min</b> saved<br>'
-    f'🔍 <b>Before:</b> manual cross-referencing ≈ {engine.MANUAL_MIN_PER_QUERY} min '
-    f'per question &nbsp;·&nbsp; ⚡ {after}'
+    f'⏱ <b>≈{saved:.1f} min</b> saved · '
+    f'🔍 <b>Before:</b> manual ≈ {engine.MANUAL_MIN_PER_QUERY} min/question → '
+    f'⚡ <b>After:</b> {after}'
     f'</div>',
     unsafe_allow_html=True,
 )
 
-# --- 3-Click Judge Tour (one compact line, collapsible) ---------------------
-_tours = CASE_META.get(st.session_state.case, {}).get("tests", [])
-_synth = next((t["label"] for t in _tours if "ynthesis" in t["label"]), "synthesis test")
-_abstain = next((t["label"] for t in _tours if "ABSTAIN" in t["label"]), "abstain test")
-with st.expander("🎯 3-Click Judge Tour (45 seconds)",
-                 expanded=result is None):
-    st.markdown(
-        f"**1.** Click `{_synth}` (left) → cited answer from several files &nbsp;→&nbsp; "
-        f"**2.** Check the **Supporting Excerpts** + **Gate Trace** below the answer &nbsp;→&nbsp; "
-        f"**3.** Click `{_abstain}` → clean ⛔ ABSTAIN. That's the whole demo."
-    )
-
-# --- Ask -------------------------------------------------------------------
+# --- 1. MAIN FEATURE: Ask (front and center) --------------------------------
 with st.form("ask_form"):
     st.text_input(
         "Ask a question about the case evidence",
@@ -419,6 +410,34 @@ with st.form("ask_form"):
 
 if submitted and st.session_state.query_box.strip():
     _run_query(st.session_state.query_box.strip())
+
+# --- 2. MAIN FEATURE: one-click demo tests, right under the search bar ------
+st.markdown('<div class="fq-section">⚡ One-click demo tests</div>',
+            unsafe_allow_html=True)
+case_meta = CASE_META.get(st.session_state.case)
+if case_meta:
+    tests = case_meta["tests"]
+    preset_cols = st.columns(len(tests))
+    for i, (pcol, test) in enumerate(zip(preset_cols, tests)):
+        with pcol:
+            if st.button(test["label"], key=f"demo_{i}",
+                         use_container_width=True, help=test["help"]):
+                _run_query(test["query"])
+                st.session_state.query_box = test["query"]
+else:
+    st.caption("Custom case — no preset tests. Type a question above.")
+
+# --- 3. Context: 3-Click Judge Tour (compact, collapsible) ------------------
+_tours = CASE_META.get(st.session_state.case, {}).get("tests", [])
+_synth = next((t["label"] for t in _tours if "ynthesis" in t["label"]), "synthesis test")
+_abstain = next((t["label"] for t in _tours if "ABSTAIN" in t["label"]), "abstain test")
+with st.expander("🎯 3-Click Judge Tour (45 seconds)",
+                 expanded=result is None):
+    st.markdown(
+        f"**1.** Click `{_synth}` above → cited answer from several files &nbsp;→&nbsp; "
+        f"**2.** Check the **Supporting Excerpts** + **Gate Trace** below the answer &nbsp;→&nbsp; "
+        f"**3.** Click `{_abstain}` above → clean ⛔ ABSTAIN. That's the whole demo."
+    )
 
 # --- Answer card ------------------------------------------------------------
 if result is None:
