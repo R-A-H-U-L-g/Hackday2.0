@@ -1,0 +1,94 @@
+{
+  "case_id": "fictional_case_01",
+  "channel": "#soc-ops",
+  "platform": "SyntheticChat (fictional)",
+  "timezone": "site-local (Building C)",
+  "date": "2026-03-14",
+  "disclaimer": "SYNTHETIC / FICTIONAL CASE DATA ONLY — all users, timestamps and messages are invented for HackDay 2.0 challenge FOR06.",
+  "messages": [
+    {
+      "ts": "2026-03-14 18:02:11",
+      "user": "dana_k",
+      "role": "Security Operations Lead",
+      "text": "Reminder: C-wing camera maintenance tonight, ticket NVR-882. The SR-2 corridor feed may be dark until morning. Log anything you see the old-fashioned way."
+    },
+    {
+      "ts": "2026-03-14 20:41:36",
+      "user": "leo_m",
+      "role": "Systems Technician",
+      "text": "Facilities sent a contractor to our bay around 20:40 looking for the network panel. Didn't catch his name, he had a plain white badge."
+    },
+    {
+      "ts": "2026-03-14 21:06:58",
+      "user": "dana_k",
+      "role": "Security Operations Lead",
+      "text": "Routine check done, SR-2 is locked and clear. Heading home, taking the night rail."
+    },
+    {
+      "ts": "2026-03-14 22:30:14",
+      "user": "leo_m",
+      "role": "Systems Technician",
+      "text": "Clocking out. Leaving badge E-2041 in my desk drawer per policy. Bus in 5, see you tomorrow."
+    },
+    {
+      "ts": "2026-03-14 23:15:47",
+      "user": "dana_k",
+      "role": "Security Operations Lead",
+      "text": "Getting a door-sensor blip on SR-2 and the C-wing camera feed is dark. Anyone near Building C?"
+    },
+    {
+      "ts": "2026-03-14 23:17:02",
+      "user": "marcus_f",
+      "role": "Security Analyst",
+      "text": "That sensor has been flaky since ticket DS-410 opened, but agreed, let's not shrug it off. Night ops is on shift."
+    },
+    {
+      "ts": "2026-03-14 23:44:29",
+      "user": "leo_m",
+      "role": "Systems Technician",
+      "text": "Weird — my badge app just pinged an entry at SR-2. I am literally on the bus right now. Badge was in my drawer when I left. Someone must have taken it."
+    },
+    {
+      "ts": "2026-03-14 23:46:10",
+      "user": "dana_k",
+      "role": "Security Operations Lead",
+      "text": "Priya is on night ops doing a walkthrough. Calling her now. Leo, do not go back for the badge, it stays where it is."
+    },
+    {
+      "ts": "2026-03-14 23:52:33",
+      "user": "priya_r",
+      "role": "Night Operations Operator",
+      "text": "In the C-wing corridor. SR-2 door is shut. Trying my badge E-3305 — denied with a red light, I am not cleared for that room."
+    },
+    {
+      "ts": "2026-03-14 23:55:41",
+      "user": "priya_r",
+      "role": "Night Operations Operator",
+      "text": "There is a faint blue light through the door window. I can see one person bent over a rack but cannot make out a face. Radioing control."
+    },
+    {
+      "ts": "2026-03-15 00:00:19",
+      "user": "priya_r",
+      "role": "Night Operations Operator",
+      "text": "Moving to the loading bay to watch the east stairwell. Door to SR-2 has not opened while I have been in this corridor."
+    },
+    {
+      "ts": "2026-03-15 00:06:44",
+      "user": "priya_r",
+      "role": "Night Operations Operator",
+      "text": "Loading bay and east stairwell clear through 00:30. Nobody came out that way. Writing up my statement now."
+    },
+    {
+      "ts": "2026-03-15 00:12:57",
+      "user": "marcus_f",
+      "role": "Security Analyst",
+      "text": "Access logs show E-2041 exited SR-2 at 00:04:31. Leo, leave the drawer untouched — the badge is evidence now. I am pulling the export."
+    },
+    {
+      "ts": "2026-03-15 00:15:08",
+      "user": "leo_m",
+      "role": "Systems Technician",
+      "text": "I am home already. I never went back to the office tonight. Check the lobby turnstile logs if you need to prove I left at 22:30."
+    }
+  ]
+}

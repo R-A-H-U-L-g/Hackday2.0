@@ -1,0 +1,35 @@
+NIGHT OPERATIONS — WITNESS STATEMENT
+Statement ID: OPS-ST-2026-0315
+Declarant: Priya Raghavan, Night Operations Operator, Vantage Systems
+Badge: E-3305 (not cleared for Server Room SR-2)
+Statement taken: 2026-03-15 01:30 by Marcus Feld, Security Analyst
+Location: Building C, Level 2 — corridor outside Server Room SR-2
+
+1. SHIFT AND ROUTINE
+I commenced my night operations shift at 20:12 on 2026-03-14 and was on duty alone in Building C. My standard duties include a corridor walkthrough of Building C beginning at 23:40 each night, covering the C-wing server corridor, the loading bay, and the east stairwell.
+
+2. ARRIVAL IN C-WING CORRIDOR
+I entered the C-wing corridor at approximately 23:47 on 2026-03-14. The corridor lights were at half brightness for night mode. The door of Server Room SR-2 was closed and the CCTV camera above it showed a dark status LED, consistent with the maintenance notice posted earlier about ticket NVR-882.
+
+3. OBSERVATION THROUGH THE DOOR WINDOW
+At approximately 23:52 I noticed a faint blue-white light coming from the narrow window of the SR-2 door. Looking through the window I observed one person wearing dark clothing bent toward the equipment rack on the left side of the room. The room was lit only by a monitor. I could not see the person's face and I could not determine whether they were holding anything. I saw no second person in the room.
+
+4. ACCESS ATTEMPT
+At 23:53 I presented my operator badge E-3305 at the SR-2 reader. The reader showed a red light and denied access. I did not attempt to force the door and I did not touch the door handle after the denial.
+
+5. NOTIFICATION
+I radioed the control room at 23:56 and reported the observation directly to Dana Kaur, Security Operations Lead. I stated at the time that I could not identify the person. I remained at the corridor T-junction until 00:00. During that period the SR-2 door did not open.
+
+6. LOADING BAY WATCH
+At 00:00 I relocated to the loading bay to cover the east stairwell. Between 00:00 and 00:30 the loading bay and the east stairwell were clear and I observed no person leave by that route. I returned to the corridor T-junction at 00:31 and saw no one.
+
+7. CONDITION OF THE SCENE
+I did not enter SR-2 at any point. I did not see the interior beyond what is described through the door window. I did not observe any vehicle, bag, or external device being carried out. I noticed nothing else unusual in the corridor: no forced door, no broken glass, no discarded items.
+
+8. DECLARATION
+This statement is a true record of my observations on the night of 2026-03-14 to 2026-03-15. I reviewed the written record at 01:52 and it matches what I reported over the radio.
+
+Signed: Priya Raghavan (electronically acknowledged, 2026-03-15 01:52)
+Witness: Marcus Feld, Security Analyst
+
+— END OF STATEMENT —

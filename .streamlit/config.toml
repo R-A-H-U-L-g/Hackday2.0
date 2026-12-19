@@ -1,0 +1,19 @@
+# Streamlit theme — high-contrast "Investigative Workbench" (Challenge FOR06)
+[theme]
+base = "dark"
+primaryColor = "#22c55e"
+backgroundColor = "#0a0e14"
+secondaryBackgroundColor = "#111827"
+textColor = "#e5e7eb"
+font = "sans serif"
+
+[server]
+headless = true
+# Needed so the app works behind demo proxies / iframes; fine for a local
+# demo and Streamlit Community Cloud (which terminates TLS itself).
+enableCORS = false
+enableXsrfProtection = false
+maxMessageSize = 200
+
+[browser]
+gatherUsageStats = false

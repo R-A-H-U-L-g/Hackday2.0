@@ -1,0 +1,19 @@
+timestamp,door_id,door_name,badge_id,badge_holder,department,direction,status,note
+2026-03-14 17:58:02,BO-1,Main Lobby,E-1180,Dana Kaur,Security,IN,GRANTED,shift start
+2026-03-14 18:12:44,WH-1,Loading Bay,E-3305,Priya Raghavan,Night Operations,IN,GRANTED,early arrival
+2026-03-14 18:44:10,SR-1,Server Room SR-1,E-2041,Leo Mendes,IT Operations,IN,GRANTED,patch window
+2026-03-14 19:31:55,SR-1,Server Room SR-1,E-2041,Leo Mendes,IT Operations,OUT,GRANTED,patch window complete
+2026-03-14 20:12:33,BO-1,Main Lobby,E-3305,Priya Raghavan,Night Operations,IN,GRANTED,shift start
+2026-03-14 21:05:47,SR-2,Server Room SR-2,E-1180,Dana Kaur,Security,IN,GRANTED,routine check
+2026-03-14 21:22:19,SR-2,Server Room SR-2,E-1180,Dana Kaur,Security,OUT,GRANTED,routine check complete
+2026-03-14 22:12:04,WH-1,Loading Bay,E-3305,Priya Raghavan,Night Operations,IN,GRANTED,rounds
+2026-03-14 22:30:51,SR-2,Server Room SR-2,E-2041,Leo Mendes,IT Operations,OUT,GRANTED,end of shift
+2026-03-14 23:14:58,SR-2,Server Room SR-2,E-0000,SYSTEM,Access Control,IN,GRANTED,door sensor blip logged as event
+2026-03-14 23:36:41,SR-2,Server Room SR-2,E-9917,UNREGISTERED,Contractor,IN,DENIED,badge not authorized for SR-2
+2026-03-14 23:41:12,SR-2,Server Room SR-2,E-2041,Leo Mendes,IT Operations,IN,GRANTED,entry after reported departure
+2026-03-14 23:47:03,BO-1,Main Lobby,E-3305,Priya Raghavan,Night Operations,IN,GRANTED,walkthrough start
+2026-03-14 23:53:02,SR-2,Server Room SR-2,E-3305,Priya Raghavan,Night Operations,IN,DENIED,operator not cleared for SR-2
+2026-03-15 00:04:31,SR-2,Server Room SR-2,E-2041,Leo Mendes,IT Operations,OUT,GRANTED,matches incident report exit
+2026-03-15 00:31:16,WH-1,Loading Bay,E-3305,Priya Raghavan,Night Operations,OUT,GRANTED,return from rounds
+2026-03-15 06:02:47,BO-1,Main Lobby,E-3305,Priya Raghavan,Night Operations,OUT,GRANTED,shift end
+2026-03-15 08:14:25,BO-1,Main Lobby,E-1180,Dana Kaur,Security,IN,GRANTED,morning arrival
