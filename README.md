@@ -82,7 +82,7 @@ replaced by a visible **ABSTAIN**, never a guess. Both gates are rendered live a
 
 | Case | Scenario | Files | Records | Preset tests |
 |---|---|---|---|---|
-| **Case 01** `fictional_case_01` | Server room intrusion (incident report, chat, badge logs, statement, emails, firewall alerts) | 6 | ~70 chunks | 4 — single-file fact · cross-file synthesis · contradiction · **abstain** |
+| **Case 01** `fictional_case_01` | Server room intrusion (incident report, chat, badge logs, statement, emails, firewall alerts, visitor log) | 7 | ~86 chunks | 4 — single-file fact · cross-file synthesis · contradiction · **abstain** |
 | **Case 02** `fictional_case_02` | Supply-chain invoice discrepancy (PO, invoice JSON, approvals, goods receipt, chat) | 5 | ~45 chunks | 3 — single-file fact · cross-file compliance check · **abstain (PII)** |
 
 Switch cases live in the sidebar — the engine indexes any folder under `data/` with
@@ -95,7 +95,7 @@ Switch cases live in the sidebar — the engine indexes any folder under `data/`
 | 🧾 Manual search today | ⚡ ForensicQuery |
 |---|---|
 | Open report + chat JSON + badge CSV + statement + emails + firewall separately | One question, all files indexed instantly |
-| Skim 70+ records by eye per question (≈ 4–6 min) | Hybrid retrieval answers in < 100 ms |
+| Skim 86+ records by eye per question (≈ 4–6 min) | Hybrid retrieval answers in < 100 ms |
 | Cross-file links (chat ↔ badge ↔ log ↔ email) easy to miss | Links surface automatically with relevance scores |
 | No provenance — hard to defend a claim in review | Every claim carries a verifiable `[chunk_id]` citation |
 | Investigators either guess or over-qualify | **ABSTAINS** cleanly when evidence is insufficient |
@@ -125,13 +125,14 @@ Hackday2.0/
 ├── .env.example               # optional free-tier LLM keys
 ├── .streamlit/config.toml     # high-contrast dark theme
 ├── data/
-│   ├── fictional_case_01/     # Case 01 — server room intrusion (6 files)
+│   ├── fictional_case_01/     # Case 01 — server room intrusion (7 files)
 │   │   ├── incident_report.txt
 │   │   ├── team_chat_messages.json
 │   │   ├── badge_access_logs.csv
 │   │   ├── night_operator_statement.txt
 │   │   ├── email_threads.txt
-│   │   └── firewall_alerts.csv
+│   │   ├── firewall_alerts.csv
+│   │   └── reception_visitor_log.csv
 │   └── fictional_case_02/     # Case 02 — invoice discrepancy (5 files)
 │       ├── purchase_order.txt
 │       ├── vendor_invoice.json
@@ -166,7 +167,7 @@ New cases: create `data/<case_name>/` — the sidebar case selector picks it up 
 - **Cross-file** (Test 2): entry `23:41:12` by badge `E-2041` (`badge_access_logs.csv`) + USB activity (`incident_report.txt`) + "on the bus" claim (`team_chat_messages.json`) + operator sighting (`night_operator_statement.txt`).
 - **Contradiction** (Test 3): chat 22:30 "badge left in desk drawer" vs. badge log `23:41:12 IN`.
 - **Deliberately absent** (Test 4): attacker motive, exact financial loss, external IP — so abstention triggers cleanly.
-- **New sources**: `email_threads.txt` (camera maintenance, badge policy, visitor badge) and `firewall_alerts.csv` (VR-07 shows no external flows — consistent with "physical-access only").
+- **New sources**: `email_threads.txt` (camera maintenance, badge policy, visitor badge), `firewall_alerts.csv` (VR-07 shows no external flows — consistent with "physical-access only") and `reception_visitor_log.csv` (reception sign-ins incl. contractor VIS-0231, cross-linked with the email thread).
 
 **Case 02 — Invoice Discrepancy**
 - **Single-file fact** (Test A): invoice `INV-4471` requests USD 47.50/unit, total 23,750.00 (`vendor_invoice.json`).
@@ -188,8 +189,8 @@ New cases: create `data/<case_name>/` — the sidebar case selector picks it up 
 ### Slide 1 — Problem Statement
 **Title:** Investigators drown in scattered evidence
 **Bullets:**
-- One incident = 6+ file types: reports, chat logs, access logs, statements, emails, firewall alerts
-- Manual review: ~4–6 minutes per question, 70+ records to skim
+- One incident = 7+ file types: reports, chat logs, access logs, statements, emails, firewall alerts, visitor logs
+- Manual review: ~4–6 minutes per question, 86+ records to skim
 - Findings are uncited → hard to audit, easy to misattribute
 - Cross-file contradictions hide in plain sight
 **Speaker script:** "A security analyst answering one question about last night's incident has to open an incident report, scroll a chat export, scan a badge CSV, read a witness statement, skim an email thread and check firewall alerts — then reconstruct the timeline in their head. It takes minutes, it's error-prone, and when they report an answer, nobody can prove which line of evidence it came from."
