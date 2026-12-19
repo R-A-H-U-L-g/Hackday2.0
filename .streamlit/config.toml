@@ -1,10 +1,11 @@
-# Streamlit theme — high-contrast "Investigative Workbench" (Challenge FOR06)
+# Streamlit theme — premium enterprise palette (Challenge FOR06)
+# bg #0B1120 · sidebar #111B2E · card #18243A · accent #3985F5
 [theme]
 base = "dark"
-primaryColor = "#22c55e"
-backgroundColor = "#0a0e14"
-secondaryBackgroundColor = "#111827"
-textColor = "#e5e7eb"
+primaryColor = "#3985F5"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#111B2E"
+textColor = "#E8EEF8"
 font = "sans serif"
 
 [server]

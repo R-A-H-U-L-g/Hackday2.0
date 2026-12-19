@@ -83,79 +83,265 @@ CASE_META = {
 }
 
 # ---------------------------------------------------------------------------
-# Simple, high-contrast styling
+# Premium enterprise design system (visual only — no logic changes)
+# Palette: bg #0B1120 · sidebar #111B2E · card #18243A · accent #3985F5
+#          text #E8EEF8 · muted #8996AA · border #29374D
+#          success #22C55E · warning #E5A83B · error #EF4444
 # ---------------------------------------------------------------------------
 st.markdown("""
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-    .fq-banner {
-        background: #78350f; border: 1px solid #f59e0b; color: #fff7ed;
-        padding: .5rem .9rem; border-radius: 10px; font-weight: 600;
-        letter-spacing: .03em; font-size: .85rem; text-align: center;
-        margin-bottom: .6rem;
-    }
-    .fq-chip {
-        display: inline-block; background: #052e16; color: #86efac;
-        border: 1px solid #22c55e; border-radius: 999px;
-        padding: .12rem .7rem; font-size: .78rem; font-weight: 700;
-    }
-    .fq-strip {
-        background: #0f1622; border: 1px solid #263243; border-radius: 10px;
-        padding: .55rem .9rem; font-size: .88rem; color: #cbd5e1; margin: .2rem 0 .8rem;
-        line-height: 1.6;
-    }
-    .fq-strip b { color: #f8fafc; }
-    .fq-card {
-        background: #0f1622; border: 1px solid #263243;
-        border-radius: 14px; padding: 1.1rem 1.2rem; margin: .4rem 0 1rem;
-    }
-    .fq-card-ok   { border-left: 5px solid #22c55e; }
-    .fq-card-warn { border-left: 5px solid #f59e0b; }
-    .fq-gates { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
-    .fq-gate {
-        border-radius: 10px; padding: .4rem .75rem; font-size: .8rem;
-        display: inline-flex; flex-direction: column; gap: .1rem; min-width: 14rem;
-    }
-    .fq-gate small { font-size: .74rem; opacity: .9; font-weight: 400; }
-    .fq-gate-pass { background: #052e16; border: 1px solid #22c55e; color: #bbf7d0; }
-    .fq-gate-fail { background: #451a03; border: 1px solid #f59e0b; color: #fde68a; }
-    .fq-gate-skip { background: #1e293b; border: 1px solid #64748b; color: #cbd5e1; }
-    .fq-status { font-size: 1.05rem; font-weight: 800; letter-spacing: .03em; }
-    .fq-status-ok   { color: #4ade80; }
-    .fq-status-warn { color: #fbbf24; }
-    .fq-answer { font-size: 1.06rem; line-height: 1.65; color: #f1f5f9; margin-top: .6rem; }
-    .fq-reason { font-size: .95rem; line-height: 1.6; color: #fde68a; margin-top: .55rem; }
-    .fq-meta { font-size: .8rem; color: #94a3b8; margin-top: .7rem; }
-    .fq-chip-inline {
-        display: inline-block; background: #1e293b; color: #7dd3fc;
-        border: 1px solid #38bdf8; border-radius: 999px;
-        padding: .05rem .55rem; font-size: .78rem; font-family: monospace;
-        margin: 0 .15rem;
-    }
-    .fq-excerpt {
-        background: #0d1420; border: 1px solid #263243;
-        border-left: 4px solid #38bdf8; border-radius: 10px;
-        padding: .8rem 1rem; margin: .5rem 0; line-height: 1.55;
-    }
-    .fq-excerpt-cited { border-left-color: #22c55e; }
-    .fq-tag {
-        display: inline-block; font-size: .72rem; font-weight: 700;
-        background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
-        border-radius: 6px; padding: .08rem .5rem; margin-right: .4rem;
-    }
-    .fq-tag-type { background: #082f49; color: #7dd3fc; border-color: #0369a1; }
-    .fq-tag-cited { background: #052e16; color: #86efac; border-color: #16a34a; }
-    .fq-score { font-family: monospace; color: #fbbf24; font-weight: 700; }
-    mark { background: #fde047; color: #111827; padding: 0 2px; border-radius: 3px; }
-    /* Arena-style: action-first hero, clear section rhythm */
-    .fq-hero { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-top: .2rem; }
-    .fq-hero h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -.01em; }
-    .fq-hero p { margin: .15rem 0 0; }
-    .fq-section {
-        font-size: .76rem; font-weight: 800; letter-spacing: .1em;
-        text-transform: uppercase; color: #94a3b8; margin: .9rem 0 .35rem;
-    }
-    div[data-testid="stTextInput"] input { font-size: 1.05rem; padding: .75rem .9rem; }
-    div[data-testid="stButton"] button { font-weight: 600; }
+:root {
+    --bg: #0B1120; --side: #111B2E; --card: #18243A; --accent: #3985F5;
+    --text: #E8EEF8; --muted: #8996AA; --border: #29374D;
+    --ok: #22C55E; --warn: #E5A83B; --err: #EF4444;
+}
+html { scroll-behavior: smooth; }
+[id] { scroll-margin-top: 5.5rem; }
+
+/* ---------- Global chrome ---------- */
+.stApp, .main .block-container {
+    font-family: 'Inter', -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.main .block-container { max-width: 1180px; padding-top: 1.3rem; padding-bottom: 2rem; }
+.stApp { background: var(--bg); color: var(--text); }
+section[data-testid="stSidebar"] {
+    background: var(--side); border-right: 1px solid var(--border);
+    transition: box-shadow .2s ease;
+}
+section[data-testid="stSidebar"] .block-container { padding-top: 1.1rem; padding-left: 1.1rem; padding-right: 1.1rem; }
+header[data-testid="stHeader"] { background: transparent; }
+#MainMenu, footer { visibility: hidden; }
+h1, h2, h3 { color: var(--text); letter-spacing: -.01em; font-weight: 700; }
+h1 { font-size: 1.55rem !important; }
+h2 { font-size: 1.25rem !important; }
+h3 { font-size: 1.05rem !important; }
+p, li { line-height: 1.6; color: var(--text); }
+[data-testid="stCaptionContainer"], small, .stCaption { color: var(--muted) !important; }
+[data-testid="stDivider"] hr { border-color: var(--border); opacity: 1; }
+
+/* ---------- Buttons ---------- */
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button {
+    background: transparent; border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; font-weight: 600; font-size: .88rem; min-height: 2.55rem;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+[data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover {
+    border-color: var(--accent); color: #fff; background: rgba(57,133,245,.10);
+}
+[data-testid="stFormSubmitButton"] button {
+    background: var(--accent) !important; border: 1px solid var(--accent) !important;
+    color: #fff !important; border-radius: 8px; font-weight: 600; font-size: .95rem;
+    min-height: 2.7rem; padding: 0 1.6rem;
+    transition: filter .15s ease, transform .1s ease;
+}
+[data-testid="stFormSubmitButton"] button:hover { filter: brightness(1.12); }
+[data-testid="stFormSubmitButton"] button:active { transform: translateY(1px); }
+[data-testid="stButton"] button:focus-visible,
+[data-testid="stFormSubmitButton"] button:focus-visible,
+[data-testid="stDownloadButton"] button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+/* ---------- Inputs ---------- */
+[data-testid="stTextInput"] input, [data-testid="stFormTextInput"] input {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; font-size: 1rem; padding: .7rem .9rem;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+[data-testid="stTextInput"] input:focus, [data-testid="stFormTextInput"] input:focus {
+    border-color: var(--accent); box-shadow: 0 0 0 3px rgba(57,133,245,.18);
+}
+[data-testid="stTextInput"] input::placeholder { color: var(--muted); opacity: .75; }
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    border-radius: 8px; transition: border-color .15s ease;
+}
+[data-testid="stSelectbox"] div[data-baseweb="select"]:hover { border-color: var(--accent); }
+[data-testid="stSlider"] [role="slider"] {
+    background: var(--accent); border: 2px solid #fff;
+}
+[data-testid="stSlider"] div[data-baseweb="rail"] { background: var(--border); }
+
+/* ---------- Upload dropzone ---------- */
+[data-testid="stFileUploader"] section {
+    background: var(--side); border: 1px dashed var(--border); border-radius: 10px;
+    transition: border-color .15s ease, background .15s ease;
+}
+[data-testid="stFileUploader"] section:hover {
+    border-color: var(--accent); background: rgba(57,133,245,.05);
+}
+[data-testid="stFileUploader"] label { color: var(--muted); font-weight: 500; }
+
+/* ---------- Expanders ---------- */
+[data-testid="stExpander"] details {
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    transition: border-color .15s ease;
+}
+[data-testid="stExpander"] details:hover { border-color: #3a4f6e; }
+[data-testid="stExpander"] summary { color: var(--text); font-weight: 600; font-size: .9rem; }
+
+/* ---------- Progress / spinner / notifications ---------- */
+[role="progressbar"] { background: #0e1726 !important; border-radius: 999px; }
+[role="progressbar"] > div { background: linear-gradient(90deg, #3985F5, #63a3ff) !important; border-radius: 999px; }
+[data-testid="stSpinner"] span { color: var(--muted); font-weight: 500; letter-spacing: .02em; }
+[data-testid="stNotification"] {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+}
+
+/* ---------- Custom components ---------- */
+.fq-banner {
+    background: rgba(229,168,59,.10); border: 1px solid rgba(229,168,59,.45);
+    color: var(--warn); padding: .5rem .9rem; border-radius: 10px;
+    font-weight: 600; letter-spacing: .03em; font-size: .83rem;
+    text-align: center; margin-bottom: .7rem;
+}
+.fq-chip {
+    display: inline-block; background: rgba(57,133,245,.12); color: #8FB9FF;
+    border: 1px solid rgba(57,133,245,.5); border-radius: 999px;
+    padding: .12rem .7rem; font-size: .76rem; font-weight: 700;
+    letter-spacing: .04em;
+}
+.fq-hero { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-top: .1rem; }
+.fq-hero h1 { margin: 0; font-size: 1.65rem !important; font-weight: 700; letter-spacing: -.02em; }
+.fq-hero p { margin: .2rem 0 0; color: var(--muted); font-size: .92rem; }
+.fq-section {
+    font-size: .72rem; font-weight: 700; letter-spacing: .11em;
+    text-transform: uppercase; color: var(--muted); margin: 1rem 0 .4rem;
+}
+.fq-strip {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 12px;
+    padding: .6rem .95rem; font-size: .87rem; color: var(--muted);
+    margin: .2rem 0 .9rem; line-height: 1.65;
+}
+.fq-strip b { color: var(--text); font-weight: 600; }
+
+/* ---------- Documents overview ---------- */
+.fq-docs {
+    display: flex; flex-wrap: wrap; gap: .5rem; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px; padding: .7rem .8rem;
+    margin-bottom: .4rem;
+}
+.fq-doc {
+    display: flex; align-items: center; gap: .55rem; background: var(--side);
+    border: 1px solid var(--border); border-radius: 8px; padding: .4rem .65rem;
+    transition: border-color .15s ease, background .15s ease;
+}
+.fq-doc:hover { border-color: var(--accent); background: rgba(57,133,245,.06); }
+.fq-doc-ico { font-size: 1rem; line-height: 1; }
+.fq-doc b { display: block; font-size: .79rem; color: var(--text); font-weight: 600; }
+.fq-doc small { display: block; font-size: .69rem; color: var(--muted); }
+
+/* ---------- Sidebar brand + navigation ---------- */
+.fq-brand { display: flex; align-items: center; gap: .65rem; margin: .15rem 0 .55rem; }
+.fq-brand-mark {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    background: linear-gradient(135deg, #3985F5, #1d4fd8);
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+}
+.fq-brand b { display: block; font-size: 1.02rem; color: var(--text); letter-spacing: -.01em; }
+.fq-brand small {
+    display: block; color: var(--muted); font-size: .66rem;
+    letter-spacing: .09em; text-transform: uppercase; font-weight: 600;
+}
+.fq-nav-label, .fq-side-label {
+    font-size: .67rem; font-weight: 700; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--muted); margin: .95rem 0 .35rem;
+}
+.fq-nav { display: flex; flex-direction: column; gap: 2px; }
+.fq-nav-item {
+    display: flex; align-items: center; gap: .6rem; padding: .52rem .7rem;
+    border-radius: 8px; color: var(--muted); text-decoration: none;
+    font-size: .9rem; font-weight: 500; border-left: 2px solid transparent;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+.fq-nav-item:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.fq-nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fq-nav-active {
+    background: rgba(57,133,245,.14); color: var(--text);
+    border-left-color: var(--accent); font-weight: 600;
+}
+.fq-nav-ico { width: 1.15rem; text-align: center; flex: none; }
+
+/* ---------- Answer card ---------- */
+.fq-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.1rem 1.25rem; margin: .4rem 0 1rem;
+    transition: border-color .18s ease;
+}
+.fq-card:hover { border-color: #3a4f6e; }
+.fq-card-ok   { border-left: 4px solid var(--ok); }
+.fq-card-warn { border-left: 4px solid var(--warn); }
+.fq-gates { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .7rem; }
+.fq-gate {
+    border-radius: 10px; padding: .42rem .78rem; font-size: .79rem;
+    display: inline-flex; flex-direction: column; gap: .12rem; min-width: 14rem;
+    transition: border-color .15s ease;
+}
+.fq-gate small { font-size: .73rem; opacity: .88; font-weight: 400; }
+.fq-gate-pass { background: rgba(34,197,94,.10); border: 1px solid rgba(34,197,94,.45); color: #7BE8A6; }
+.fq-gate-fail { background: rgba(229,168,59,.10); border: 1px solid rgba(229,168,59,.50); color: #F0CC85; }
+.fq-gate-skip { background: var(--side); border: 1px solid var(--border); color: var(--muted); }
+.fq-status { font-size: 1.02rem; font-weight: 700; letter-spacing: .03em; }
+.fq-status-ok   { color: var(--ok); }
+.fq-status-warn { color: var(--warn); }
+.fq-answer { font-size: 1.04rem; line-height: 1.7; color: var(--text); margin-top: .6rem; }
+.fq-reason { font-size: .94rem; line-height: 1.6; color: #F0CC85; margin-top: .55rem; }
+.fq-meta { font-size: .78rem; color: var(--muted); margin-top: .75rem; }
+.fq-chip-inline {
+    display: inline-block; background: rgba(57,133,245,.12); color: #8FB9FF;
+    border: 1px solid rgba(57,133,245,.45); border-radius: 999px;
+    padding: .05rem .55rem; font-size: .77rem; font-family: ui-monospace, monospace;
+    margin: 0 .15rem; transition: border-color .15s ease;
+}
+.fq-chip-inline:hover { border-color: var(--accent); }
+
+/* ---------- Evidence excerpts ---------- */
+.fq-excerpt {
+    background: rgba(11,17,32,.65); border: 1px solid var(--border);
+    border-left: 4px solid var(--accent); border-radius: 10px;
+    padding: .8rem 1rem; margin: .5rem 0; line-height: 1.6; color: var(--text);
+    transition: border-color .15s ease;
+}
+.fq-excerpt-cited { border-left-color: var(--ok); }
+.fq-tag {
+    display: inline-block; font-size: .71rem; font-weight: 700;
+    background: var(--side); color: var(--muted); border: 1px solid var(--border);
+    border-radius: 6px; padding: .09rem .5rem; margin-right: .4rem;
+    letter-spacing: .03em;
+}
+.fq-tag-type { background: rgba(57,133,245,.12); color: #8FB9FF; border-color: rgba(57,133,245,.4); }
+.fq-tag-cited { background: rgba(34,197,94,.12); color: #7BE8A6; border-color: rgba(34,197,94,.45); }
+.fq-score { font-family: ui-monospace, monospace; color: var(--warn); font-weight: 700; font-size: .8rem; }
+mark {
+    background: rgba(229,168,59,.30); color: var(--text); font-weight: 600;
+    padding: 0 3px; border-radius: 3px;
+}
+
+/* ---------- Inventory rows / empty state ---------- */
+.fq-inv-row { font-size: .84rem; margin: .35rem 0; color: var(--text); display: flex; align-items: center; gap: .35rem; flex-wrap: wrap; }
+.fq-inv-empty { font-size: .84rem; color: var(--muted); }
+.fq-empty {
+    background: var(--card); border: 1px dashed var(--border); border-radius: 12px;
+    padding: 1.15rem 1.3rem; color: var(--muted); font-size: .93rem;
+    text-align: center; line-height: 1.65;
+}
+.fq-empty b { color: var(--text); }
+
+/* ---------- Responsive + motion safety ---------- */
+@media (max-width: 900px) {
+    .main .block-container { padding-left: 1rem; padding-right: 1rem; }
+    .fq-hero h1 { font-size: 1.35rem !important; }
+    .fq-gate { min-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -223,11 +409,11 @@ def _inventory_html(chunks: list[engine.Chunk]) -> str:
     rows = []
     for name, cs in sorted(per_file.items()):
         rows.append(
-            f'<div style="font-size:.85rem;margin:.3rem 0;color:#cbd5e1">'
+            f'<div class="fq-inv-row">'
             f'<span class="fq-tag fq-tag-type">{html.escape(cs[0].doc_type)}</span>'
             f'<b>{html.escape(name)}</b> · {len(cs)}</div>'
         )
-    return "".join(rows) or '<div style="font-size:.85rem;color:#94a3b8">No files loaded.</div>'
+    return "".join(rows) or '<div class="fq-inv-empty">No files loaded.</div>'
 
 
 def _on_case_change() -> None:
@@ -318,14 +504,36 @@ for key, value in defaults.items():
     st.session_state.setdefault(key, value)
 
 # ---------------------------------------------------------------------------
-# SIDEBAR — case, demos, and two collapsed sections
+# SIDEBAR — brand, navigation, case, evidence, settings
 # ---------------------------------------------------------------------------
 with st.sidebar:
-    st.markdown("### 🔍 ForensicQuery")
-    st.markdown('<span class="fq-chip">CHALLENGE FOR06</span>', unsafe_allow_html=True)
+    # --- Branding ----------------------------------------------------------
+    st.markdown(
+        '<div class="fq-brand"><span class="fq-brand-mark">🔍</span>'
+        '<div><b>ForensicQuery</b><small>Forensic Intelligence</small></div></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown('<span class="fq-chip">CHALLENGE FOR06</span>',
+                unsafe_allow_html=True)
+
+    # --- Navigation (smooth-scroll anchors to real page sections) ----------
+    st.markdown(
+        '<div class="fq-nav-label">Navigation</div>'
+        '<nav class="fq-nav" aria-label="Main sections">'
+        '<a class="fq-nav-item" href="#overview"><span class="fq-nav-ico">🏠</span>Overview</a>'
+        '<a class="fq-nav-item" href="#investigations"><span class="fq-nav-ico">🔎</span>Investigations</a>'
+        '<a class="fq-nav-item" href="#documents"><span class="fq-nav-ico">📄</span>Documents</a>'
+        '<a class="fq-nav-item fq-nav-active" href="#ask" aria-current="page">'
+        '<span class="fq-nav-ico">💬</span>Ask Evidence</a>'
+        '<a class="fq-nav-item" href="#explorer"><span class="fq-nav-ico">🧭</span>Evidence Explorer</a>'
+        '<a class="fq-nav-item" href="#settings"><span class="fq-nav-ico">⚙️</span>Settings</a>'
+        '</nav>',
+        unsafe_allow_html=True,
+    )
 
     st.divider()
-    st.markdown("**Choose a case**")
+    st.markdown('<div class="fq-side-label">Active case</div>',
+                unsafe_allow_html=True)
     cases = engine.list_cases()
     st.selectbox(
         "Case", cases, key="case", label_visibility="collapsed",
@@ -334,8 +542,7 @@ with st.sidebar:
         help="New folders dropped into data/ appear here automatically.",
     )
 
-    st.caption("Demo test buttons live on the main screen, right under the "
-               "search bar — one click each.")
+    st.caption("Demo tests live on the main screen under the search bar.")
 
     # --- Collapsible: evidence inventory + uploads -------------------------
     with st.expander("📁 Evidence & uploads"):
@@ -350,6 +557,8 @@ with st.sidebar:
             help="PDFs are read page-by-page (page tags shown on excerpts). "
                  "Files are stored locally in data/_uploads and indexed instantly.",
         )
+        st.caption("Supported formats: **TXT · JSON · CSV · PDF** — "
+                   "indexed instantly, no restart needed.")
         upload_sig = tuple(sorted(Path(u.name).name for u in uploads or []))
         if uploads and st.session_state.get("_upload_sig") != upload_sig:
             import importlib.util
@@ -366,7 +575,8 @@ with st.sidebar:
                 st.success(f"Loaded {len(uploads)} file(s) → indexed into "
                            f"{n_chunks} total chunks.")
 
-    # --- Collapsible: strictness setting ----------------------------------
+    # --- Collapsible: strictness setting (target of the Settings nav link) -
+    st.markdown('<div id="settings"></div>', unsafe_allow_html=True)
     with st.expander("⚙️ Settings"):
         st.slider(
             "Evidence strictness (Gate 1)", 0.05, 0.60,
@@ -389,13 +599,13 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Hero -------------------------------------------------------------------
+# --- Hero (Overview) --------------------------------------------------------
 result = st.session_state.result
 st.markdown(
-    '<div class="fq-hero"><div>'
+    '<div class="fq-hero" id="overview"><div>'
     '<h1>ForensicQuery</h1>'
-    '<p style="color:#94a3b8;font-size:.92rem">Ask questions across evidence — '
-    'every claim cited, clean ABSTAIN when evidence is missing.</p>'
+    '<p>Ask questions across evidence — every claim cited, '
+    'clean ABSTAIN when evidence is missing.</p>'
     '</div><span class="fq-chip" style="margin-left:auto">CHALLENGE FOR06</span></div>',
     unsafe_allow_html=True,
 )
@@ -420,7 +630,35 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+# --- Case documents overview ------------------------------------------------
+def _file_icon(name: str, doc_type: str) -> str:
+    if Path(name).suffix.lower() == ".pdf":
+        return "📕"
+    return {"report": "📝", "message": "💬", "log": "🧾", "statement": "📄",
+            "email": "✉️", "document": "📄"}.get(doc_type, "📄")
+
+
+def _docs_overview_html(chunks: list[engine.Chunk]) -> str:
+    per_file: dict[str, list[engine.Chunk]] = {}
+    for c in chunks:
+        per_file.setdefault(c.source_file, []).append(c)
+    cards = []
+    for name, cs in sorted(per_file.items()):
+        cards.append(
+            f'<div class="fq-doc"><span class="fq-doc-ico">'
+            f'{_file_icon(name, cs[0].doc_type)}</span>'
+            f'<span><b>{html.escape(name)}</b>'
+            f'<small>{html.escape(cs[0].doc_type)} · {len(cs)} records</small></span></div>'
+        )
+    return f'<div class="fq-docs">{"".join(cards)}</div>'
+
+
+st.markdown('<div class="fq-section" id="documents">📁 Case documents</div>',
+            unsafe_allow_html=True)
+st.markdown(_docs_overview_html(all_chunks), unsafe_allow_html=True)
+
 # --- 1. MAIN FEATURE: Ask (front and center) --------------------------------
+st.markdown('<div id="ask"></div>', unsafe_allow_html=True)
 with st.form("ask_form"):
     st.text_input(
         "Ask a question about the case evidence",
@@ -430,10 +668,11 @@ with st.form("ask_form"):
     submitted = st.form_submit_button("Ask ⏎", type="primary")
 
 if submitted and st.session_state.query_box.strip():
-    _run_query(st.session_state.query_box.strip())
+    with st.spinner("🔎 Searching evidence…"):
+        _run_query(st.session_state.query_box.strip())
 
 # --- 2. MAIN FEATURE: one-click demo tests, right under the search bar ------
-st.markdown('<div class="fq-section">⚡ One-click demo tests</div>',
+st.markdown('<div class="fq-section" id="investigations">⚡ One-click demo tests</div>',
             unsafe_allow_html=True)
 case_meta = CASE_META.get(st.session_state.case)
 if case_meta:
@@ -461,7 +700,13 @@ with st.expander("🎯 3-Click Judge Tour (45 seconds)",
 
 # --- Answer card ------------------------------------------------------------
 if result is None:
-    st.info("👈 Start with a demo question on the left, or type your own above.")
+    st.markdown(
+        '<div class="fq-empty"><b>👋 Ready when you are.</b><br>'
+        'Run a one-click demo test above, or ask your own question — answers '
+        'arrive with inline citations, source excerpts, and an honest ABSTAIN '
+        'when the evidence does not exist.</div>',
+        unsafe_allow_html=True,
+    )
 
 if result is not None:
     query = st.session_state.last_query
@@ -523,7 +768,8 @@ if result is not None:
     if excerpts:
         header = ("📎 Supporting excerpts" if result["status"] == "grounded"
                   else "🔬 Closest evidence (below threshold)")
-        st.markdown(f"**{header}**")
+        st.markdown(f'<div class="fq-section" id="explorer">{header}</div>',
+                    unsafe_allow_html=True)
         for ex in excerpts:
             badge = '<span class="fq-tag fq-tag-cited">CITED</span>' if ex["cited"] else ""
             ts = (f' <span class="fq-tag">{html.escape(ex["timestamp"])}</span>'
