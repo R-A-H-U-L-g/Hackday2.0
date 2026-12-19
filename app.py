@@ -205,6 +205,17 @@ def _run_query(query: str) -> None:
     st.session_state.citations_total += result["stats"].get("citations_verified", 0)
 
 
+def _preset_click(query: str) -> None:
+    """Run a preset demo test.
+
+    Registered via `on_click`, which Streamlit executes BEFORE widgets are
+    instantiated in the run — so it can safely update the query_box input
+    even though the form is rendered above the preset buttons.
+    """
+    _run_query(query)
+    st.session_state.query_box = query
+
+
 def _inventory_html(chunks: list[engine.Chunk]) -> str:
     per_file: dict[str, list[engine.Chunk]] = {}
     for c in chunks:
@@ -420,10 +431,9 @@ if case_meta:
     preset_cols = st.columns(len(tests))
     for i, (pcol, test) in enumerate(zip(preset_cols, tests)):
         with pcol:
-            if st.button(test["label"], key=f"demo_{i}",
-                         use_container_width=True, help=test["help"]):
-                _run_query(test["query"])
-                st.session_state.query_box = test["query"]
+            st.button(test["label"], key=f"demo_{i}", use_container_width=True,
+                      help=test["help"], on_click=_preset_click,
+                      args=(test["query"],))
 else:
     st.caption("Custom case — no preset tests. Type a question above.")
 
