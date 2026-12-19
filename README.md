@@ -21,7 +21,7 @@ streamlit run app.py                                # 3. open the Investigative 
 **Run tests:**
 
 ```bash
-python tests/test_engine.py                        # 7 unit tests
+python tests/test_engine.py                        # 8 unit tests (incl. PDF upload)
 python -m unittest tests.test_integration -v       # 12 integration tests (mocked LLM + fallback)
 ```
 
@@ -139,11 +139,17 @@ Hackday2.0/
 │       ├── payment_approvals.csv
 │       ├── goods_receipt.txt
 │       └── procurement_chat.json
+├── samples/
+│   └── VR-07_forensic_addendum.pdf   # 2-page sample PDF — upload it via the UI
 ├── tests/
-│   ├── test_engine.py         # 7 unit tests (zero-dependency runner)
+│   ├── test_engine.py         # 8 unit tests (zero-dependency runner, incl. PDF)
 │   └── test_integration.py    # 12 integration tests (mocked LLM, unittest)
 └── README.md                  # this file + 7-slide PPT script
 ```
+
+**PDF case files are first-class:** the sidebar uploader accepts
+`.txt / .json / .csv / .pdf` — PDFs are read page-by-page (`pypdf`), chunked
+with `page N` tags shown on every excerpt, and indexed with zero engine changes.
 
 New evidence formats: add a loader in `rag_engine.py` and extend `SUPPORTED_EXTENSIONS`.
 New cases: create `data/<case_name>/` — the sidebar case selector picks it up automatically.

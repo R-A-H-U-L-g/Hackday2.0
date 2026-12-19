@@ -345,16 +345,26 @@ with st.sidebar:
         all_chunks = base_chunks + extra_chunks
         st.markdown(_inventory_html(all_chunks), unsafe_allow_html=True)
         uploads = st.file_uploader(
-            "Add files", type=["txt", "json", "csv"], accept_multiple_files=True,
-            help="Stored locally in data/_uploads and indexed instantly.",
+            "Add evidence files", type=["txt", "json", "csv", "pdf"],
+            accept_multiple_files=True,
+            help="PDFs are read page-by-page (page tags shown on excerpts). "
+                 "Files are stored locally in data/_uploads and indexed instantly.",
         )
         upload_sig = tuple(sorted(Path(u.name).name for u in uploads or []))
         if uploads and st.session_state.get("_upload_sig") != upload_sig:
-            UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
-            for uf in uploads:
-                (UPLOAD_DIR / Path(uf.name).name).write_bytes(uf.getbuffer())
-            st.session_state._upload_sig = upload_sig
-            st.success(f"Loaded {len(uploads)} file(s).")
+            import importlib.util
+            has_pdf = any(Path(u.name).suffix.lower() == ".pdf" for u in uploads)
+            if has_pdf and importlib.util.find_spec("pypdf") is None:
+                st.error("PDF support needs the pypdf package — run: pip install pypdf")
+            else:
+                UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+                for uf in uploads:
+                    (UPLOAD_DIR / Path(uf.name).name).write_bytes(uf.getbuffer())
+                st.session_state._upload_sig = upload_sig
+                n_chunks = len(engine.load_extra_files(
+                    sorted(UPLOAD_DIR.glob("*"))))
+                st.success(f"Loaded {len(uploads)} file(s) → indexed into "
+                           f"{n_chunks} total chunks.")
 
     # --- Collapsible: strictness setting ----------------------------------
     with st.expander("⚙️ Settings"):

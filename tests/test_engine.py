@@ -82,6 +82,30 @@ def test_local_mode_is_deterministic() -> None:
     assert a["status"] == "grounded"
 
 
+def test_pdf_upload_chunks_and_search() -> None:
+    """Uploaded PDF case files are read page-by-page and become searchable."""
+    from pathlib import Path
+    pdf = Path(__file__).resolve().parents[1] / "samples" / "VR-07_forensic_addendum.pdf"
+    assert pdf.is_file(), "sample PDF fixture missing"
+    chunks = engine.load_file(pdf)
+    assert len(chunks) >= 4, f"PDF produced too few chunks: {len(chunks)}"
+    assert all(c.timestamp.startswith("page ") for c in chunks), \
+        "every PDF chunk must carry a page tag"
+    assert all(c.source_file == pdf.name for c in chunks)
+    idx = engine.HybridIndex(chunks)
+    hits = idx.search("serial number of the USB device UNKN-DRV", top_k=3)
+    assert hits, "PDF content not searchable"
+    assert hits[0][0].timestamp == "page 1", "serial lives on page 1"
+    # PDF answer flows through the full pipeline with excerpts
+    r = engine.answer_with_evidence(
+        "What is the serial number of the USB device UNKN-DRV?",
+        case_dir=engine.DATA_ROOT / engine.DEFAULT_CASE,
+        extra_chunks=chunks)
+    assert r["status"] == "grounded"
+    assert any(e["source_file"] == pdf.name for e in r["excerpts"]), \
+        "PDF excerpt not shown in results"
+
+
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]
     failures = 0

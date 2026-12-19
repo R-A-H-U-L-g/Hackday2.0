@@ -62,7 +62,7 @@ LLM_TIMEOUT_S = 30
 
 MANUAL_MIN_PER_QUERY = 4.5  # estimated human time to answer cross-file questions manually
 
-SUPPORTED_EXTENSIONS = {".txt", ".json", ".csv", ".md"}
+SUPPORTED_EXTENSIONS = {".txt", ".json", ".csv", ".md", ".pdf"}
 
 # ---------------------------------------------------------------------------
 # Chunk model
@@ -225,6 +225,59 @@ def _load_csv(path: Path, doc_type: str) -> list[Chunk]:
     return chunks
 
 
+def _split_long(text: str, target: int = 450) -> list[str]:
+    """Split a long block at sentence boundaries into ~`target`-char pieces."""
+    sentences = split_sentences(text)
+    pieces: list[str] = []
+    current = ""
+    for sent in sentences:
+        if current and len(current) + len(sent) + 1 > target:
+            pieces.append(current)
+            current = sent
+        else:
+            current = f"{current} {sent}".strip() if current else sent
+    if current:
+        pieces.append(current)
+    return pieces
+
+
+def _load_pdf(path: Path, doc_type: str) -> list[Chunk]:
+    """PDF case files: extract text page-by-page, chunk per paragraph/block.
+
+    Each chunk carries `timestamp = "page N"` so the excerpt panel shows a
+    page tag next to the source filename — the PDF equivalent of a section
+    locator for citations.
+    """
+    try:
+        from pypdf import PdfReader
+    except ImportError as exc:  # pragma: no cover - dependency guard
+        raise RuntimeError(
+            "PDF support requires the 'pypdf' package. "
+            "Install it with: pip install pypdf"
+        ) from exc
+
+    reader = PdfReader(str(path))
+    chunks: list[Chunk] = []
+    idx = 0
+    for page_no, page in enumerate(reader.pages, start=1):
+        raw = page.extract_text() or ""
+        paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw) if p.strip()]
+        # PDFs often lack blank lines: fall back to sentence-boundary blocks
+        if len(paragraphs) == 1 and len(paragraphs[0]) > 400:
+            paragraphs = _split_long(paragraphs[0])
+        for para in paragraphs:
+            idx += 1
+            chunks.append(Chunk(
+                chunk_id=f"{_slug(path)}-{idx:03d}",
+                text=re.sub(r"\s+", " ", para),
+                source_file=path.name,
+                doc_type=doc_type,
+                timestamp=f"page {page_no}",
+                path=str(path),
+            ))
+    return chunks
+
+
 def load_file(path: str | Path) -> list[Chunk]:
     """Load any supported evidence file into chunks."""
     path = Path(path)
@@ -236,6 +289,8 @@ def load_file(path: str | Path) -> list[Chunk]:
         return _load_json(path, doc_type)
     if suffix == ".csv":
         return _load_csv(path, doc_type)
+    if suffix == ".pdf":
+        return _load_pdf(path, doc_type)
     return []
 
 

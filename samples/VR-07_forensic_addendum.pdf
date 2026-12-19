@@ -1,0 +1,77 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 720 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 748 Td
+(VANTAGE SYSTEMS - VR-07 FORENSIC IMAGING ADDENDUM) Tj T*
+(SYNTHETIC / FICTIONAL SAMPLE - HackDay 2.0 Challenge FOR06) Tj T*
+(Report ID: FOR-IMG-2026-0315  Examiner: Marcus Feld, Security Analyst) Tj T*
+() Tj T*
+(1. SCOPE) Tj T*
+(Terminal VR-07 was forensically imaged after the server room incident) Tj T*
+(window. The unknown USB device labelled UNKN-DRV was photographed and) Tj T*
+(then imaged in the forensics lab starting at 00:19 on 2026-03-15.) Tj T*
+() Tj T*
+(2. DEVICE DETAILS) Tj T*
+(UNKN-DRV is a 32 GB USB mass-storage device with serial number) Tj T*
+(SN-8842-XF and firmware revision C2. The device was hardware) Tj T*
+(write-blocked before any imaging procedure began.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 6 0 R /Resources << /Font << /F1 7 0 R >> >> >>
+endobj
+6 0 obj
+<< /Length 681 >>
+stream
+BT
+/F1 11 Tf
+14 TL
+54 748 Td
+(3. IMAGING RESULT) Tj T*
+(Imaging workstation WF-3 produced a full physical image with synthetic) Tj T*
+(hash value SHA256: 7f3a-synthetic-demo-001. Imaging completed at 00:41) Tj T*
+(without read errors on the device.) Tj T*
+() Tj T*
+(4. CONTENT SUMMARY) Tj T*
+(The device contained a single folder named build-cache with compiled) Tj T*
+(artifacts. No customer records or access credentials were found on the) Tj T*
+(device during the supervised examination.) Tj T*
+() Tj T*
+(5. CHAIN OF CUSTODY) Tj T*
+(Evidence bag EV-2026-0315-A is stored in locker L-4. This document is) Tj T*
+(100 percent fictional and contains no real data of any kind.) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000247 00000 n 
+0000001018 00000 n 
+0000001144 00000 n 
+0000001876 00000 n 
+trailer
+<< /Size 8 /Root 1 0 R >>
+startxref
+1946
+%%EOF
