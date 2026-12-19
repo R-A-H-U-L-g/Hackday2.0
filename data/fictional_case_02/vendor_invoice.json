@@ -1,0 +1,34 @@
+{
+  "case_id": "fictional_case_02",
+  "vendor": "Northwind Components Ltd (fictional)",
+  "disclaimer": "SYNTHETIC / FICTIONAL CASE DATA ONLY — invented for HackDay 2.0 challenge FOR06. No real invoices, vendors or payments exist.",
+  "currency": "USD",
+  "invoices": [
+    {
+      "invoice_id": "INV-4471",
+      "invoice_date": "2026-03-10",
+      "po": "PO-8821",
+      "lines": [
+        {"item": "Thermal Sensor TX-9", "qty": 500, "unit_price": 47.5, "amount": 23750.0}
+      ],
+      "subtotal": 23750.0,
+      "total": 23750.0,
+      "terms": "Net 30",
+      "status": "submitted",
+      "portal_note": "price per current quarter list"
+    },
+    {
+      "invoice_id": "INV-4471-B",
+      "invoice_date": "2026-03-11",
+      "po": "PO-8821",
+      "lines": [
+        {"item": "Expedited handling surcharge", "qty": 1, "unit_price": 850.0, "amount": 850.0}
+      ],
+      "subtotal": 850.0,
+      "total": 850.0,
+      "terms": "Net 30",
+      "status": "submitted",
+      "portal_note": "surcharge not listed on original purchase order"
+    }
+  ]
+}

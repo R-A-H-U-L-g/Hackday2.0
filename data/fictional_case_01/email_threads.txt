@@ -1,0 +1,28 @@
+SYNTHETIC EMAIL EXPORT — Vantage Systems (100% FICTIONAL, HackDay 2.0 FOR06)
+Exported by: Marcus Feld · Export ID: MAIL-EXP-2026-0315 · 6 threads
+
+From: facilities-desk@vantage.example | To: it-ops@vantage.example | Date: 2026-03-14 13:58
+Subject: NVR-882 — C-wing camera maintenance window (tonight)
+Body: Confirming the C-wing camera channel goes dark from 14:30 today while we replace the NVR fan unit. Expected restoration by 06:00 tomorrow. Interim control: manual corridor walkthroughs after 22:00, please log them on paper.
+
+From: security-ops@vantage.example | To: all-staff@vantage.example | Date: 2026-03-14 17:30
+Subject: Badge storage reminder — late shifts
+Body: Policy reminder for late-shift staff: access badges stay in the desk drawer, not in pockets or bags, and never leave the building. If a badge is missing, report it to security operations immediately so we can disable it.
+
+From: reception@vantage.example | To: security-ops@vantage.example | Date: 2026-03-14 20:52
+Subject: White visitor badge issued — facilities contractor
+Body: A facilities contractor signed in at 20:35 for the network panel job in the IT bay. White visitor badge VIS-0231 was issued and returned at 21:10. The company name field on the sign-in sheet was left blank.
+
+From: leo.mendes@vantage.example | To: it-ops@vantage.example | Date: 2026-03-14 22:28
+Subject: Re: Badge storage reminder — late shifts
+Body: Understood. Leaving badge E-2041 in the desk drawer tonight as usual, straight home after the shift.
+
+From: security-ops@vantage.example | To: it-ops@vantage.example | Date: 2026-03-15 00:18
+Subject: RE: Badge storage reminder — E-2041 evidence hold
+Body: Do not touch the E-2041 drawer or the badge itself — it is on evidence hold pending review of tonight's server room incident. Security will collect it in the morning.
+
+From: security-ops@vantage.example | To: facilities-desk@vantage.example | Date: 2026-03-15 00:41
+Subject: RE: NVR-882 — escalate camera restoration
+Body: Escalating NVR-882 to priority one. There is no camera footage of the SR-2 door for the 23:41 to 00:04 window. Restore the C-wing channel as soon as possible and confirm when recording resumes.
+
+— END OF SYNTHETIC EMAIL EXPORT —

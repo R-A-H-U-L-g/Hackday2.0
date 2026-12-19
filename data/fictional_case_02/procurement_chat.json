@@ -1,0 +1,64 @@
+{
+  "case_id": "fictional_case_02",
+  "channel": "#procurement-desk",
+  "platform": "SyntheticChat (fictional)",
+  "timezone": "site-local",
+  "date": "2026-03-11",
+  "disclaimer": "SYNTHETIC / FICTIONAL CASE DATA ONLY — invented for HackDay 2.0 challenge FOR06.",
+  "messages": [
+    {
+      "ts": "2026-03-11 08:58:04",
+      "user": "anika_r",
+      "role": "Procurement Lead",
+      "text": "Northwind says the TX-9 price went up this quarter, their invoice INV-4471 is at 47.50 per unit."
+    },
+    {
+      "ts": "2026-03-11 09:02:19",
+      "user": "tom_b",
+      "role": "Accounts Payable Clerk",
+      "text": "PO-8821 says 42.00 per unit. To pay 47.50 we need a written change order first, that is the rule."
+    },
+    {
+      "ts": "2026-03-11 09:05:47",
+      "user": "anika_r",
+      "role": "Procurement Lead",
+      "text": "The rush order came from the warehouse side, I will approve it verbally for now and sort the paperwork later."
+    },
+    {
+      "ts": "2026-03-11 10:06:12",
+      "user": "tom_b",
+      "role": "Accounts Payable Clerk",
+      "text": "System flagged the variance on INV-4471, unit price does not match the purchase order. I cannot release payment until it clears."
+    },
+    {
+      "ts": "2026-03-12 08:31:55",
+      "user": "sam_o",
+      "role": "Warehouse Supervisor",
+      "text": "Northwind truck came at 08:20. Counted 450 TX-9 units, not 500. Two cartons short on pallet 3, one carton crushed."
+    },
+    {
+      "ts": "2026-03-12 08:47:02",
+      "user": "anika_r",
+      "role": "Procurement Lead",
+      "text": "Override is going in now for INV-4471, we will settle the 50 unit shortage with a credit note next cycle."
+    },
+    {
+      "ts": "2026-03-12 11:21:38",
+      "user": "tom_b",
+      "role": "Accounts Payable Clerk",
+      "text": "Payment for INV-4471 already released this morning, 23750.00 to the vendor account."
+    },
+    {
+      "ts": "2026-03-13 09:07:24",
+      "user": "tom_b",
+      "role": "Accounts Payable Clerk",
+      "text": "Second invoice INV-4471-B just landed, 850.00 expedited handling surcharge. That line is not on PO-8821 at all. Putting it on hold."
+    },
+    {
+      "ts": "2026-03-13 09:10:41",
+      "user": "anika_r",
+      "role": "Procurement Lead",
+      "text": "Fine, hold the surcharge. But nobody escalate this to finance yet, let us fix the paperwork quietly first."
+    }
+  ]
+}

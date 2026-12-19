@@ -1,3 +1,4 @@
+# SYNTHETIC / FICTIONAL DATA ONLY — invented for HackDay 2.0 Challenge FOR06; no real badges, people or access events exist.
 timestamp,door_id,door_name,badge_id,badge_holder,department,direction,status,note
 2026-03-14 17:58:02,BO-1,Main Lobby,E-1180,Dana Kaur,Security,IN,GRANTED,shift start
 2026-03-14 18:12:44,WH-1,Loading Bay,E-3305,Priya Raghavan,Night Operations,IN,GRANTED,early arrival

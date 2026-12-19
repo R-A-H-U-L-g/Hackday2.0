@@ -1,4 +1,5 @@
 VANTAGE SYSTEMS — SECURITY INCIDENT REPORT
+SYNTHETIC / FICTIONAL SAMPLE — invented for HackDay 2.0 Challenge FOR06; no real incident, company or person exists.
 Report ID: SEC-2026-0314
 Classification: INTERNAL — SECURITY TEAM ONLY
 Prepared by: Marcus Feld, Security Analyst, Vantage Systems

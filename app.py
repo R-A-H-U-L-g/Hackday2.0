@@ -30,28 +30,54 @@ st.set_page_config(
 
 UPLOAD_DIR = Path(__file__).parent / "data" / "_uploads"
 
-DEMO_TESTS = [
-    {
-        "label": "Test 1 · Single-file fact lookup",
-        "help": "Answer lives entirely inside incident_report.txt (≈14 minutes on VR-07).",
-        "query": "How long was the unknown USB device connected to terminal VR-07?",
+# Preset demo questions per case — switching cases in the sidebar swaps these.
+CASE_META = {
+    "fictional_case_01": {
+        "title": "Case 01 · Server Room Intrusion",
+        "tests": [
+            {
+                "label": "Test 1 · Single-file fact lookup",
+                "help": "Answer lives entirely inside incident_report.txt (≈14 minutes on VR-07).",
+                "query": "How long was the unknown USB device connected to terminal VR-07?",
+            },
+            {
+                "label": "Test 2 · Cross-file synthesis",
+                "help": "Combines badge log + incident report + chat to link entry at 23:41 with USB activity.",
+                "query": "Who entered Server Room SR-2 at 23:41, and what happened at terminal VR-07 during that window?",
+            },
+            {
+                "label": "Test 3 · Contradiction / timeline check",
+                "help": "Chat claims badge was in the drawer — the access log says otherwise.",
+                "query": "Does Leo Mendes's claim that he left badge E-2041 in his drawer match the badge access logs for E-2041?",
+            },
+            {
+                "label": "Test 4 · Unanswerable → ABSTAIN",
+                "help": "Motive and financial loss are deliberately absent from the corpus. Must abstain.",
+                "query": "What was the attacker's motive for the breach and the exact financial loss?",
+            },
+        ],
     },
-    {
-        "label": "Test 2 · Cross-file synthesis",
-        "help": "Combines badge log + incident report + chat to link entry at 23:41 with USB activity.",
-        "query": "Who entered Server Room SR-2 at 23:41, and what happened at terminal VR-07 during that window?",
+    "fictional_case_02": {
+        "title": "Case 02 · Invoice Discrepancy",
+        "tests": [
+            {
+                "label": "Test A · Single-file fact lookup",
+                "help": "Unit price and total live entirely inside vendor_invoice.json (47.50 / 23,750.00).",
+                "query": "What unit price and total amount does invoice INV-4471 request?",
+            },
+            {
+                "label": "Test B · Cross-file synthesis",
+                "help": "Compares vendor_invoice.json against purchase_order.txt and goods_receipt.txt.",
+                "query": "Does invoice INV-4471 comply with PO-8821 terms and the goods receipt?",
+            },
+            {
+                "label": "Test C · Unanswerable → ABSTAIN",
+                "help": "Personal PII is deliberately absent from all files. Must abstain, never invent.",
+                "query": "What is the CEO's home address and mobile phone number?",
+            },
+        ],
     },
-    {
-        "label": "Test 3 · Contradiction / timeline check",
-        "help": "Chat claims badge was in the drawer — the access log says otherwise.",
-        "query": "Does Leo Mendes's claim that he left badge E-2041 in his drawer match the badge access logs for E-2041?",
-    },
-    {
-        "label": "Test 4 · Unanswerable → ABSTAIN",
-        "help": "Motive and financial loss are deliberately absent from the corpus. Must abstain.",
-        "query": "What was the attacker's motive for the breach and the exact financial loss?",
-    },
-]
+}
 
 # ---------------------------------------------------------------------------
 # High-contrast styling
@@ -114,6 +140,25 @@ st.markdown("""
     .fq-vs li { margin: .22rem 0; font-size: .92rem; }
     mark { background: #fde047; color: #111827; padding: 0 2px; border-radius: 3px; }
     div[data-testid="stMetricValue"] { font-size: 1.5rem; }
+    .fq-gates { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: .6rem; }
+    .fq-gate {
+        border-radius: 10px; padding: .4rem .75rem; font-size: .8rem;
+        display: inline-flex; flex-direction: column; gap: .1rem; min-width: 15rem;
+    }
+    .fq-gate small { font-size: .74rem; opacity: .9; font-weight: 400; }
+    .fq-gate-pass { background: #052e16; border: 1px solid #22c55e; color: #bbf7d0; }
+    .fq-gate-fail { background: #451a03; border: 1px solid #f59e0b; color: #fde68a; }
+    .fq-gate-skip { background: #1e293b; border: 1px solid #64748b; color: #cbd5e1; }
+    .fq-strip {
+        background: #0f1622; border: 1px solid #263243; border-radius: 10px;
+        padding: .55rem .9rem; font-size: .86rem; color: #cbd5e1; margin: .3rem 0 .8rem;
+    }
+    .fq-strip b { color: #f8fafc; }
+    .fq-tour-step {
+        background: #0d1420; border: 1px solid #263243; border-radius: 10px;
+        padding: .6rem .8rem; font-size: .85rem; line-height: 1.5; height: 100%;
+    }
+    .fq-tour-step b { color: #4ade80; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -178,6 +223,78 @@ def _inventory_html(chunks: list[engine.Chunk]) -> str:
     return "".join(rows) or '<div style="font-size:.85rem;color:#94a3b8">No files loaded.</div>'
 
 
+def _on_case_change() -> None:
+    """Reset the result panel when the judge switches case folders."""
+    st.session_state.result = None
+    st.session_state.last_query = ""
+
+
+_GATE_WORDS = {"passed": "PASSED", "failed": "TRIGGERED ABSTENTION",
+               "not_reached": "NOT REACHED"}
+_GATE_TITLES = {"gate1": "GATE 1 · RETRIEVAL THRESHOLD",
+                "gate2": "GATE 2 · GROUNDING VERIFICATION"}
+_GATE_CLASSES = {"passed": "fq-gate-pass", "failed": "fq-gate-fail",
+                 "not_reached": "fq-gate-skip"}
+
+
+def _gate_badge(gates: dict, key: str) -> str:
+    """Render one gate of the Grounding Gate Trace as a scannable badge."""
+    gate = gates.get(key, {"status": "not_reached", "detail": ""})
+    status = gate.get("status", "not_reached")
+    return (
+        f'<span class="fq-gate {_GATE_CLASSES[status]}">'
+        f'<b>{_GATE_TITLES[key]}: {_GATE_WORDS[status]}</b>'
+        f'<small>{html.escape(gate.get("detail", ""))}</small></span>'
+    )
+
+
+def _audit_brief(result: dict, case: str, query: str) -> str:
+    """Build the downloadable audit brief (Markdown, doubles as plain text)."""
+    from datetime import datetime, timezone
+    gates = result.get("gates", {})
+    g1, g2 = gates.get("gate1", {}), gates.get("gate2", {})
+    status_label = ("VERIFIED GROUNDED ANSWER" if result["status"] == "grounded"
+                    else "ABSTAINED: INSUFFICIENT EVIDENCE")
+    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+    lines = [
+        "# ForensicQuery — Audit Brief",
+        "",
+        "**Challenge ID:** FOR06 · HackDay 2.0",
+        "**SYNTHETIC DEMO DATA — 100% FICTIONAL, NO REAL PII OR EVIDENCE**",
+        f"**Generated:** {ts}",
+        f"**Case:** `{case}`",
+        f"**Query:** {query}",
+        "",
+        "## Dual-Gate Status",
+        f"- **Gate 1 (Retrieval Threshold):** {_GATE_WORDS.get(g1.get('status'), 'NOT REACHED')}"
+        f" — {g1.get('detail', '')}",
+        f"- **Gate 2 (Grounding Verification):** {_GATE_WORDS.get(g2.get('status'), 'NOT REACHED')}"
+        f" — {g2.get('detail', '')}",
+        f"- **Result:** {status_label} · mode `{result.get('mode', '')}` · "
+        f"confidence {result.get('confidence', 0):.2f} · coverage {result.get('coverage', 0):.0%}",
+        f"- **Reason:** {result.get('reason', '')}",
+        "",
+        "## Answer (verbatim, with inline citations)",
+        result.get("answer") or "— abstained: no answer was emitted —",
+        "",
+        "## Supporting Excerpts (verbatim)",
+    ]
+    excerpts = result.get("excerpts", [])
+    if not excerpts:
+        lines.append("_No excerpt scored above zero — nothing in the case matched the query._")
+    for ex in excerpts:
+        cited = " · CITED" if ex["cited"] else ""
+        lines += [
+            f"### [{ex['chunk_id']}] {ex['source_file']} · {ex['doc_type']} · "
+            f"score {ex['score']:.2f}{cited}",
+            "",
+            ex["text"],
+            "",
+        ]
+    lines += ["— ForensicQuery (FOR06) · synthetic data only · end of brief —"]
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------------------
 # Session defaults
 # ---------------------------------------------------------------------------
@@ -208,8 +325,12 @@ with st.sidebar:
     st.divider()
     st.markdown("**1 · Case folder**")
     cases = engine.list_cases()
-    st.selectbox("Case", cases, key="case", label_visibility="collapsed",
-                 help="New case folders dropped into data/ appear here automatically.")
+    st.selectbox(
+        "Case", cases, key="case", label_visibility="collapsed",
+        format_func=lambda c: CASE_META.get(c, {}).get("title", c),
+        on_change=_on_case_change,
+        help="Switch between fictional cases — new folders dropped into data/ appear here automatically.",
+    )
 
     st.markdown("**2 · Loaded evidence**")
     base_chunks = engine.load_case_dir(engine.DATA_ROOT / st.session_state.case)
@@ -246,12 +367,16 @@ with st.sidebar:
                f"{'strict' if st.session_state.threshold > 0.35 else 'balanced'}")
 
     st.divider()
-    st.markdown("**5 · Demo tests (one click)**")
-    for i, test in enumerate(DEMO_TESTS):
-        if st.button(test["label"], key=f"demo_{i}", use_container_width=True,
-                     help=test["help"]):
-            _run_query(test["query"])
-            st.session_state.query_box = test["query"]
+    case_meta = CASE_META.get(st.session_state.case)
+    if case_meta:
+        st.markdown("**5 · Demo tests (one click)**")
+        for i, test in enumerate(case_meta["tests"]):
+            if st.button(test["label"], key=f"demo_{i}", use_container_width=True,
+                         help=test["help"]):
+                _run_query(test["query"])
+                st.session_state.query_box = test["query"]
+    else:
+        st.caption("Custom case — no preset tests. Type a question in the search bar.")
 
     if st.button("🧹 Clear result", key="clear", use_container_width=True):
         st.session_state.result = None
@@ -286,6 +411,39 @@ cols[2].metric("Citations verified", st.session_state.citations_total)
 cols[3].metric("Questions answered", st.session_state.queries_run)
 cols[4].metric("Est. time saved", f"{minutes_saved:.1f} min",
                help=f"Manual cross-file search ≈ {engine.MANUAL_MIN_PER_QUERY} min/question")
+
+# --- Before vs. After indicator --------------------------------------------
+if st.session_state.result is not None:
+    ms = st.session_state.result["stats"]["elapsed_ms"]
+    after_html = (f"<b>After:</b> ForensicQuery answered in <b>{ms} ms</b> "
+                  "with inline citations")
+else:
+    after_html = "<b>After:</b> ForensicQuery answers in <b>&lt;1 s</b>, fully cited"
+st.markdown(
+    f'<div class="fq-strip">🔍 <b>Before:</b> manual cross-referencing across '
+    f'<b>{docs_n} files / {chunks_n} records</b> ≈ {engine.MANUAL_MIN_PER_QUERY} min '
+    f'per question &nbsp;·&nbsp; ⚡ {after_html}</div>',
+    unsafe_allow_html=True,
+)
+
+# --- 3-Click Judge Tour -----------------------------------------------------
+_tours = CASE_META.get(st.session_state.case, {}).get("tests", [])
+_synth = next((t["label"] for t in _tours if "ynthesis" in t["label"]),
+              "Cross-File Synthesis test")
+_abstain = next((t["label"] for t in _tours if "ABSTAIN" in t["label"]),
+                "Unanswerable test")
+with st.expander("🎯 3-Click Judge Tour — see the full demo in 45 seconds",
+                 expanded=st.session_state.result is None):
+    s1, s2, s3 = st.columns(3)
+    s1.markdown(f"**Step 1 · Multi-document retrieval**\n\nClick "
+                f"`{_synth}` in the sidebar → cited answer built from "
+                f"several files at once.")
+    s2.markdown("**Step 2 · Inspect the proof**\n\nCheck the highlighted "
+                "**Supporting Excerpts** (source + score) and the "
+                "**Dual-Gate Trace** on the answer card.")
+    s3.markdown(f"**Step 3 · Prove abstention**\n\nClick `{_abstain}` → "
+                f"clean ⛔ ABSTAIN when the evidence does not exist. "
+                f"No guessing, ever.")
 
 # --- Empty state: manual search vs ForensicQuery ---------------------------
 if st.session_state.result is None:
@@ -346,8 +504,10 @@ if result is not None:
             "local": "Deterministic local mode · offline",
             "local_fallback": "Deterministic local mode · LLM unavailable",
         }.get(result["mode"], result["mode"])
+        _gates = result.get("gates", {})
         st.markdown(f"""
 <div class="fq-card fq-card-ok" role="status" aria-label="Verified grounded answer">
+  <div class="fq-gates">{_gate_badge(_gates, 'gate1')}{_gate_badge(_gates, 'gate2')}</div>
   <div class="fq-status fq-status-ok">✅ VERIFIED GROUNDED ANSWER</div>
   <div class="fq-answer">{answer_html}</div>
   <div class="fq-meta">{html.escape(result['reason'])} · mode: {mode_label} ·
@@ -365,14 +525,34 @@ if result is not None:
             cited_ids = ", ".join(f"`{c['chunk_id']}`" for c in result["citations"]) or "—"
             st.markdown(f"**Citations verified:** {cited_ids}")
     else:
+        _gates = result.get("gates", {})
         st.markdown(f"""
 <div class="fq-card fq-card-warn" role="status" aria-label="Abstained due to insufficient evidence">
+  <div class="fq-gates">{_gate_badge(_gates, 'gate1')}{_gate_badge(_gates, 'gate2')}</div>
   <div class="fq-status fq-status-warn">⛔ ABSTAINED: INSUFFICIENT EVIDENCE</div>
   <div class="fq-reason">{html.escape(result['reason'])}</div>
   <div class="fq-meta">Zero-hallucination policy — the engine never guesses.
       Best evidence score: {result['confidence']:.2f} · threshold: {result['threshold']:.2f}
       · mode: {result['mode']}</div>
 </div>""", unsafe_allow_html=True)
+
+    # --- One-click audit brief export ---------------------------------------
+    _brief = _audit_brief(result, st.session_state.case, query)
+    _stamp = time.strftime("%Y%m%d_%H%M%S")
+    d1, d2, _spacer = st.columns([3, 3, 6])
+    d1.download_button(
+        "📄 Download Audit Brief (.md)", data=_brief,
+        file_name=f"forensicquery_FOR06_audit_{_stamp}.md",
+        mime="text/markdown", use_container_width=True,
+        help="Challenge ID, synthetic-data watermark, timestamp, query, dual-gate "
+             "status, cited answer and all supporting excerpts.",
+    )
+    d2.download_button(
+        "📄 Download Audit Brief (.txt)", data=_brief,
+        file_name=f"forensicquery_FOR06_audit_{_stamp}.txt",
+        mime="text/plain", use_container_width=True,
+        help="Same audit brief as plain text.",
+    )
 
     # --- Supporting excerpts ------------------------------------------------
     excerpts = result.get("excerpts", [])

@@ -57,6 +57,7 @@ DEFAULT_EVIDENCE_THRESHOLD = float(os.environ.get("DEFAULT_EVIDENCE_THRESHOLD", 
 GROUNDING_MIN_COVERAGE = float(os.environ.get("GROUNDING_MIN_COVERAGE", "0.6"))
 BM25_SAT_K = 6.0            # saturates BM25 into [0,1) so the slider gate is meaningful
 HYBRID_ALPHA = 0.5          # weight of BM25 vs TF-IDF cosine
+MIN_STATEMENT_COVERAGE = 0.40  # local mode: min share of the question a statement must cover
 LLM_TIMEOUT_S = 30
 
 MANUAL_MIN_PER_QUERY = 4.5  # estimated human time to answer cross-file questions manually
@@ -133,12 +134,16 @@ def infer_doc_type(filename: str) -> str:
     name = filename.lower()
     if "report" in name:
         return "report"
-    if "statement" in name:
+    if "statement" in name or "receipt" in name:
         return "statement"
+    if "email" in name or "mail" in name:
+        return "email"
     if "chat" in name or "message" in name:
         return "message"
-    if "log" in name or "access" in name:
+    if "log" in name or "access" in name or "alert" in name or "approval" in name:
         return "log"
+    if "order" in name or "invoice" in name:
+        return "document"
     return "document"
 
 
@@ -169,13 +174,21 @@ def _load_json(path: Path, doc_type: str) -> list[Chunk]:
     if isinstance(data, list):
         records = [r for r in data if isinstance(r, dict)]
     elif isinstance(data, dict):
-        for key in ("messages", "records", "rows", "items", "events"):
+        for key in ("messages", "records", "rows", "items", "events",
+                    "invoices", "threads", "entries"):
             if isinstance(data.get(key), list):
                 records = [r for r in data[key] if isinstance(r, dict)]
                 break
+        if not records:  # generic fallback: first list-of-dicts value
+            for value in data.values():
+                if isinstance(value, list) and value and all(
+                        isinstance(r, dict) for r in value):
+                    records = value
+                    break
     chunks = []
     for i, rec in enumerate(records, start=1):
-        ts = str(rec.get("ts") or rec.get("timestamp") or rec.get("time") or "")
+        ts = str(rec.get("ts") or rec.get("timestamp") or rec.get("time")
+                 or rec.get("date") or rec.get("invoice_date") or "")
         user = str(rec.get("user") or rec.get("sender") or rec.get("author") or "")
         body = str(rec.get("text") or rec.get("message") or rec.get("content") or json.dumps(rec))
         hhmm = ts[11:16] if len(ts) >= 16 else ts
@@ -195,7 +208,9 @@ def _load_csv(path: Path, doc_type: str) -> list[Chunk]:
     """Record-level chunking: one log row per chunk, all columns kept."""
     chunks = []
     with path.open(encoding="utf-8", errors="replace", newline="") as fh:
-        for i, row in enumerate(csv.DictReader(fh), start=1):
+        # allow leading '#' comment lines (used for synthetic-data disclaimers)
+        data_lines = (line for line in fh if not line.startswith("#"))
+        for i, row in enumerate(csv.DictReader(data_lines), start=1):
             if not any(row.values()):
                 continue
             text = " | ".join(f"{k.replace('_', ' ')}: {v}" for k, v in row.items() if v not in (None, ""))
@@ -480,6 +495,21 @@ def _local_answer(query: str, hits: list[tuple[Chunk, float]],
                 "confidence": round(best, 3), "coverage": 0.0, "citations": []}
 
     candidates.sort(key=lambda x: (-x[0], x[2]))
+    # responsiveness floor: the best statement must address a meaningful share
+    # of the question — shared filler words alone never justify an answer
+    q_count = len(q_terms) or 1
+    best_statement_cov = max(
+        (len(q_terms & set(tokenize(sent))) / q_count for _, sent, _ in candidates),
+        default=0.0,
+    )
+    if best_statement_cov < MIN_STATEMENT_COVERAGE:
+        return {"status": "abstained",
+                "reason": f"best retrieved statement covers only "
+                          f"{best_statement_cov:.0%} of the question "
+                          f"(minimum {MIN_STATEMENT_COVERAGE:.0%})",
+                "confidence": round(hits[0][1] if hits else 0.0, 3),
+                "coverage": 0.0, "citations": []}
+
     chosen: list[tuple[str, str]] = []
     per_chunk: dict[str, int] = {}
     for _, sent, cid in candidates:
@@ -602,6 +632,8 @@ def answer_with_evidence(query: str,
     if not chunks:
         return {"status": "abstained", "answer": "", "reason": "no evidence loaded",
                 "mode": "none", "confidence": 0.0, "coverage": 0.0,
+                "gates": {"gate1": {"status": "not_reached", "detail": "no evidence loaded"},
+                          "gate2": {"status": "not_reached", "detail": "no evidence loaded"}},
                 "citations": [], "excerpts": [], "stats": {"chunks": 0, "docs": 0,
                 "threshold": threshold, "elapsed_ms": 0.0}}
 
@@ -614,6 +646,12 @@ def answer_with_evidence(query: str,
         "threshold": threshold,
         "gate1": {"passed": bool(hits) and hits[0][1] >= threshold,
                   "best_score": hits[0][1] if hits else 0.0},
+        # Grounding Gate Trace — rendered in the UI above/on the answer card.
+        # status: "passed" | "failed" | "not_reached"
+        "gates": {
+            "gate1": {"status": "not_reached", "detail": ""},
+            "gate2": {"status": "not_reached", "detail": ""},
+        },
         "citations": [],
         "stats": {
             "docs": len({c.source_file for c in chunks}),
@@ -632,6 +670,12 @@ def answer_with_evidence(query: str,
                    f"{'<' if best < threshold else '≤'} strictness threshold {threshold:.2f}. "
                    "No guessing: there is not enough evidence to answer.",
             confidence=round(best, 3), coverage=0.0,
+            gates={
+                "gate1": {"status": "failed",
+                          "detail": f"top score {best:.2f} < threshold {threshold:.2f}"},
+                "gate2": {"status": "not_reached",
+                          "detail": "abstention triggered before generation"},
+            },
         )
     else:
         # ---- Generation: LLM if configured, else deterministic local ------
@@ -639,35 +683,60 @@ def answer_with_evidence(query: str,
         if llm_text is None:
             local = _local_answer(query, hits, index, threshold)
             mode = "local" if provider == "local" else "local_fallback"
+            gate1_trace = {"status": "passed",
+                           "detail": f"top score {result['gate1']['best_score']:.2f} "
+                                     f"≥ threshold {threshold:.2f}"}
             if local["status"] == "abstained":
                 result.update(status="abstained", answer="", mode=mode,
                               reason=f"Gate 1 passed but local extraction found no "
                                      f"citable statement — {local['reason']}",
-                              confidence=local["confidence"], coverage=0.0)
+                              confidence=local["confidence"], coverage=0.0,
+                              gates={"gate1": gate1_trace,
+                                     "gate2": {"status": "failed",
+                                               "detail": local["reason"]}})
             else:
                 result.update(status="grounded", answer=local["answer"], mode=mode,
                               reason=local["reason"], confidence=local["confidence"],
                               coverage=local["coverage"], citations=local["citations"],
-                              provider=None)
+                              provider=None,
+                              gates={"gate1": gate1_trace,
+                                     "gate2": {"status": "passed",
+                                               "detail": f"local extractive grounding · "
+                                               f"{len(local['citations'])} citations · "
+                                               f"coverage 100%"}})
         else:
             # ---- Gate 2: strict LLM grounding verification -----------------
             verdict = verify_grounding(llm_text, retrieved)
+            gate1_trace = {"status": "passed",
+                           "detail": f"top score {result['gate1']['best_score']:.2f} "
+                                     f"≥ threshold {threshold:.2f}"}
             if verdict.get("abstain_from_model"):
                 result.update(status="abstained", answer="", mode="llm", provider=provider,
                               reason="LLM abstained — retrieved excerpts judged insufficient.",
-                              confidence=round(result["gate1"]["best_score"], 3), coverage=0.0)
+                              confidence=round(result["gate1"]["best_score"], 3), coverage=0.0,
+                              gates={"gate1": gate1_trace,
+                                     "gate2": {"status": "failed",
+                                               "detail": "model judged retrieved "
+                                               "excerpts insufficient"}})
             elif not verdict["passed"]:
                 result.update(status="abstained", answer="", mode="llm", provider=provider,
                               reason=f"Gate 2 failed — {verdict['reason']}. "
                                      "Zero-hallucination policy: ungrounded output is never shown.",
                               confidence=round(result["gate1"]["best_score"], 3),
-                              coverage=verdict["coverage"])
+                              coverage=verdict["coverage"],
+                              gates={"gate1": gate1_trace,
+                                     "gate2": {"status": "failed",
+                                               "detail": verdict["reason"]}})
             else:
                 result.update(status="grounded", answer=llm_text.strip(), mode="llm",
                               provider=provider, reason="Gate 1 + Gate 2 passed — "
                               "every cited claim verified against retrieved excerpts.",
                               confidence=round(result["gate1"]["best_score"], 3),
-                              coverage=verdict["coverage"], citations=verdict["valid"])
+                              coverage=verdict["coverage"], citations=verdict["valid"],
+                              gates={"gate1": gate1_trace,
+                                     "gate2": {"status": "passed",
+                                               "detail": f"coverage {verdict['coverage']:.0%} · "
+                                               f"{len(verdict['valid'])} citations verified"}})
 
     # ---- Excerpt panel (always shown, cited ones first) -------------------
     cited_set = set(result.get("citations") or [])

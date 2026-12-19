@@ -1,0 +1,19 @@
+# SYNTHETIC / FICTIONAL DATA ONLY — invented for HackDay 2.0 Challenge FOR06; documentation-range IPs (198.51.100.x / 203.0.113.x) only.
+timestamp,src_ip,dst_ip,dst_port,action,rule,note
+2026-03-14 16:40:11,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 18:05:12,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 19:44:03,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 20:58:37,10.20.2.4,10.20.9.5,445,ALLOW,fileserver-backup,nightly backup job
+2026-03-14 21:02:47,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 22:15:30,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 23:05:19,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-14 23:36:08,198.51.100.7,10.20.2.4,22,BLOCK,default-deny-in,background scan blocked; unrelated to incident
+2026-03-14 23:36:44,198.51.100.7,10.20.4.8,3389,BLOCK,default-deny-in,background scan blocked; unrelated to incident
+2026-03-14 23:37:02,198.51.100.7,10.20.4.8,445,BLOCK,default-deny-in,background scan blocked; unrelated to incident
+2026-03-14 23:44:55,10.20.4.8,10.20.9.5,5432,ALLOW,app-db-session,ordinary application traffic
+2026-03-14 23:58:21,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,replication unchanged during SR-2 window
+2026-03-15 00:04:59,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,post-window replication unchanged
+2026-03-15 00:19:40,198.51.100.7,10.20.2.4,22,BLOCK,default-deny-in,background scan blocked; unrelated to incident
+2026-03-15 00:33:12,10.20.4.8,10.20.9.5,5432,ALLOW,app-db-session,ordinary application traffic
+2026-03-15 01:07:26,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
+2026-03-15 02:12:44,10.20.7.11,10.20.9.5,445,ALLOW,vr07-nas-repl,normal replication window
