@@ -1,6 +1,5 @@
 {
   "framework": null,
-  "buildCommand": null,
-  "outputDirectory": "web",
+  "buildCommand": "mkdir -p /vercel/output/static && cp -R web/. /vercel/output/static/ && test -f /vercel/output/static/index.html && echo 'staged: /vercel/output/static/index.html'",
   "cleanUrls": true
 }
