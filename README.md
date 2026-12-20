@@ -180,13 +180,25 @@ New cases: create `data/<case_name>/` — the sidebar case selector picks it up 
 - **Cross-file** (Test B): PO says 42.00/unit, receipt shows 450 of 500 units, approval happened before receipt (`purchase_order.txt`, `goods_receipt.txt`, `payment_approvals.csv`).
 - **Deliberately absent** (Test C): executive personal PII — the engine must abstain, never invent.
 
-## 6. Deployment (Streamlit Community Cloud — free)
+## 6. Deployment (both free)
 
-1. Push this repository to a **public GitHub repo**.
-2. Open <https://share.streamlit.io> → **Deploy an app** → repo + `app.py`.
-3. Optional: add `GEMINI_API_KEY` under *App settings → Secrets* — otherwise the app runs
+### ▲ Landing page — Vercel (this repo is Vercel-ready)
+The static landing page lives in `web/` with a root `vercel.json`
+(`outputDirectory: web`, no build step):
+
+1. Push this repository to **public GitHub** (already done for PR #1).
+2. Go to <https://vercel.com/new> → **Import** `R-A-H-U-L-g/Hackday2.0` →
+   Vercel auto-detects the static config → **Deploy**.
+3. Every push to the branch redeploys automatically. The interactive
+   workbench itself cannot run on Vercel (Streamlit needs a persistent
+   WebSocket server) — link to it from the landing page's Live Demo slot.
+
+### 🖥 The app — Streamlit Community Cloud (free)
+1. Open <https://share.streamlit.io> → **Deploy an app** → repo + `app.py`.
+2. Optional: add `GEMINI_API_KEY` under *App settings → Secrets* — otherwise the app runs
    deterministic local mode and still demos perfectly.
-4. Paste the resulting `https://<app>.streamlitcloud.app` link into the Live Demo slot above.
+3. Paste the resulting `https://<app>.streamlitcloud.app` link into the
+   README Live Demo slot and the landing page hero.
 
 ---
 
