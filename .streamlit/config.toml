@@ -1,0 +1,20 @@
+# Streamlit theme — premium enterprise palette (Challenge FOR06)
+# bg #0B1120 · sidebar #111B2E · card #18243A · accent #3985F5
+[theme]
+base = "dark"
+primaryColor = "#3985F5"
+backgroundColor = "#0B1120"
+secondaryBackgroundColor = "#111B2E"
+textColor = "#E8EEF8"
+font = "sans serif"
+
+[server]
+headless = true
+# Needed so the app works behind demo proxies / iframes; fine for a local
+# demo and Streamlit Community Cloud (which terminates TLS itself).
+enableCORS = false
+enableXsrfProtection = false
+maxMessageSize = 200
+
+[browser]
+gatherUsageStats = false

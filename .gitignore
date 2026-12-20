@@ -1,0 +1,13 @@
+# Secrets — never commit real keys
+.env
+.streamlit/secrets.toml
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime artifacts (uploaded evidence during a demo)
+data/_uploads/

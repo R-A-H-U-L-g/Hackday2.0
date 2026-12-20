@@ -1,0 +1,37 @@
+VANTAGE SYSTEMS — SECURITY INCIDENT REPORT
+SYNTHETIC / FICTIONAL SAMPLE — invented for HackDay 2.0 Challenge FOR06; no real incident, company or person exists.
+Report ID: SEC-2026-0314
+Classification: INTERNAL — SECURITY TEAM ONLY
+Prepared by: Marcus Feld, Security Analyst, Vantage Systems
+Date of report: 2026-03-15
+Site: Building C, Level 2 — Server Room SR-2
+Source documents referenced: badge_access_logs.csv, team_chat_messages.json, night_operator_statement.txt
+
+1. SUMMARY
+On the night of 2026-03-14 an unauthorized access window was recorded at Server Room SR-2. Access-control records show badge E-2041 granted entry at 23:41:12 and exit at 00:04:31 on 2026-03-15. During that window an unknown USB storage device (device label "UNKN-DRV") was connected to virtualization terminal VR-07 for approximately 14 minutes, from 23:48:07 until 00:02:19. There is no evidence of physical damage to equipment. The scope of any data copied is not yet determined and is under analysis.
+
+2. CHRONOLOGY OF EVENTS
+22:30:51 — Badge E-2041 recorded OUT of SR-2 (end of shift for holder). 23:41:12 — Badge E-2041 recorded IN to SR-2. 23:47 — Night operations corridor walkthrough begins in Building C (per operator statement). 23:48:07 — Terminal VR-07 logs USB device "UNKN-DRV" attached. 23:53:02 — Operator badge E-3305 DENIED at SR-2 (operator not cleared for this room). 00:02:19 — USB device "UNKN-DRV" detached from VR-07. 00:04:31 — Badge E-2041 recorded OUT of SR-2.
+
+3. SYSTEM EVIDENCE — TERMINAL VR-07
+Terminal VR-07 is the virtualization host for six production application servers. The Windows system event log records "USBSTOR: device UNKN-DRV (serial masked) attached" at 2026-03-14 23:48:07 and "device removed" at 2026-03-15 00:02:19. No interactive user login session was open on VR-07 during the window; the device was enumerated at the hardware level only. Which files, if any, were copied to the device cannot be determined from host logs alone.
+
+4. VIDEO EVIDENCE
+The CCTV channel covering the C-wing corridor and the SR-2 door has been dark since 14:30 on 2026-03-14 under maintenance ticket NVR-882. No video recording exists for the access window. The camera above SR-2 showed a dark status LED when observed by the night operator at 23:52.
+
+5. BADGE SYSTEM NOTES
+Badge E-2041 is issued to Leo Mendes, Systems Technician, IT Operations. The badge was reported as left in the holder's desk drawer in the team chat channel at 22:30 on 2026-03-14, yet the access-control appliance recorded it granting entry to SR-2 at 23:41:12. Access-control logs on the appliance are write-once and were exported unmodified to badge_access_logs.csv. Badge E-9917 presented at 23:36:41 was DENIED — that badge is unregistered and not authorized for SR-2.
+
+6. WITNESS OBSERVATIONS
+Night operator Priya Raghavan (badge E-3305) observed, through the narrow window of the SR-2 door at approximately 23:52, one person in dark clothing bent toward an equipment rack. The operator could not identify the person. Her badge was denied entry at 23:53:02 and she radioed the control room at 23:56. Full details are recorded in night_operator_statement.txt.
+
+7. NETWORK INDICATORS
+No intrusion indicators were found on VR-07 network interfaces. The anomaly set for this incident is confined to physical access and local USB activity; the incident is currently classified as physical-access only.
+
+8. OPEN QUESTIONS
+The identity of the person who used badge E-2041 at 23:41:12 is not established by current evidence. It is unconfirmed whether any data was copied to USB device "UNKN-DRV". The reason the badge left the reported drawer location is unknown.
+
+9. RECOMMENDATIONS
+(1) Disable badge E-2041 and preserve it as evidence. (2) Forensically image terminal VR-07 and the USB device if recovered. (3) Interview Leo Mendes, the night operator, and the facilities contractor who was in the IT bay at 20:40. (4) Escalate maintenance ticket NVR-882 to restore C-wing video. (5) Review the badge-stored-at-desk policy for single-person night shifts.
+
+— END OF REPORT —

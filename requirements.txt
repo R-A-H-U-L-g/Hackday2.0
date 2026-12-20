@@ -1,0 +1,7 @@
+# HackDay 2.0 — Challenge FOR06: ForensicQuery
+# Runtime dependencies (Streamlit Cloud + local). Deliberately minimal:
+# no vector DB, no embeddings service, no heavy ML stack.
+streamlit>=1.38
+requests>=2.31
+python-dotenv>=1.0
+pypdf>=4.0        # PDF case-file reading for the uploader

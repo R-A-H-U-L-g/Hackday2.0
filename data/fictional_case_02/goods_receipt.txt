@@ -1,0 +1,16 @@
+WAREHOUSE GOODS RECEIPT (100% FICTIONAL · HackDay 2.0 FOR06)
+Receipt No: GRN-5512 · PO: PO-8821 · Site: Building C loading bay
+
+1. DELIVERY
+A delivery from Northwind Components Ltd arrived at 08:20 on 2026-03-12. Carrier name was not written on the sign-in sheet, only a vehicle plate marked as fictional demo data. Pallets received: 3.
+
+2. COUNT
+Thermal Sensor TX-9 units counted: 450 units against the 500 units ordered on PO-8821. Two cartons were missing from pallet 3 of 3. One carton was crushed; contents were not damaged on visual inspection.
+
+3. NOTIFICATION
+The shortage was noted on the paper receipt copy at 08:35 and procurement was notified at 09:00. Warehouse supervisor Sam Okafor signed the receipt copy. No credit note had been received from the vendor at the time of signing.
+
+4. STATUS
+Delivery accepted for the 450 units actually received. The remaining 50 units are unrecorded — no backorder confirmation exists in the warehouse system.
+
+— END OF GOODS RECEIPT —

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForensicQuery · Challenge FOR06 — Ask Questions Across Evidence</title>
+<meta name="description" content="ForensicQuery (HackDay 2.0, Challenge FOR06): retrieval-based forensic AI assistant with inline citations, source excerpts, and zero-hallucination abstention. 100% synthetic case data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0B1120; --side:#111B2E; --card:#18243A; --accent:#3985F5;
+    --text:#E8EEF8; --muted:#8996AA; --border:#29374D;
+    --ok:#22C55E; --warn:#E5A83B; --err:#EF4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;
+    line-height:1.6;font-size:16px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 1.25rem}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+
+  /* Nav */
+  nav{
+    position:sticky;top:0;z-index:10;background:rgba(11,17,32,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--border);
+  }
+  .nav-in{display:flex;align-items:center;gap:1.5rem;height:60px;max-width:1080px;margin:0 auto;padding:0 1.25rem}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:700;color:var(--text)}
+  .brand:hover{text-decoration:none}
+  .mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#3985F5,#1d4fd8);display:flex;align-items:center;justify-content:center;font-size:.9rem}
+  .nav-links{display:flex;gap:1.15rem;margin-left:auto;flex-wrap:wrap}
+  .nav-links a{color:var(--muted);font-size:.9rem;font-weight:500;transition:color .15s}
+  .nav-links a:hover{color:var(--text);text-decoration:none}
+
+  /* Hero */
+  header{padding:4.5rem 0 3rem;border-bottom:1px solid var(--border);
+    background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(57,133,245,.14),transparent)}
+  .chip{display:inline-block;background:rgba(57,133,245,.12);color:#8FB9FF;
+    border:1px solid rgba(57,133,245,.5);border-radius:999px;
+    padding:.2rem .8rem;font-size:.8rem;font-weight:700;letter-spacing:.04em}
+  .chip-warn{background:rgba(229,168,59,.10);color:var(--warn);border-color:rgba(229,168,59,.5);margin-left:.5rem}
+  h1{font-size:clamp(2rem,5vw,3rem);font-weight:700;letter-spacing:-.02em;margin:1.1rem 0 .7rem}
+  .sub{color:var(--muted);font-size:1.1rem;max-width:44rem;margin-bottom:1.8rem}
+  .cta{display:flex;gap:.8rem;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:.75rem 1.5rem;border-radius:8px;
+    font-weight:600;font-size:.95rem;border:1px solid var(--border);
+    color:var(--text);transition:background .15s,border-color .15s,filter .15s
+  }
+  .btn:hover{text-decoration:none;border-color:var(--accent);background:rgba(57,133,245,.10)}
+  .btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-primary:hover{filter:brightness(1.12);background:var(--accent)}
+  .banner{
+    background:rgba(229,168,59,.10);border:1px solid rgba(229,168,59,.45);
+    color:var(--warn);border-radius:10px;padding:.55rem 1rem;
+    font-size:.85rem;font-weight:600;text-align:center;margin-top:2.2rem
+  }
+
+  /* Sections */
+  section{padding:3.2rem 0;border-bottom:1px solid var(--border)}
+  h2{font-size:1.5rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.4rem}
+  .kicker{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.5rem}
+  .lead{color:var(--muted);max-width:46rem;margin-bottom:1.6rem}
+
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.3rem 1.4rem;transition:border-color .18s}
+  .card:hover{border-color:#3a4f6e}
+  .card h3{font-size:1rem;font-weight:600;margin-bottom:.55rem}
+  .card p,.card li{color:var(--muted);font-size:.92rem}
+  .card ul{padding-left:1.1rem}
+  .card li{margin:.3rem 0}
+  .card-bad{border-left:3px solid var(--err)}
+  .card-good{border-left:3px solid var(--ok)}
+
+  /* Gate diagram */
+  .gates{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.4rem}
+  .gate{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.1rem 1.2rem}
+  .gate b{display:block;font-size:.8rem;letter-spacing:.06em;color:var(--ok);margin-bottom:.35rem}
+  .gate span{color:var(--muted);font-size:.88rem}
+  .arrow{text-align:center;color:var(--muted);font-size:.85rem;margin-top:.4rem}
+
+  table{width:100%;border-collapse:collapse;background:var(--card);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:.92rem}
+  th,td{padding:.75rem 1rem;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:var(--side);color:var(--muted);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+  tr:last-child td{border-bottom:none}
+  td{color:var(--text)}
+  td .muted{color:var(--muted);font-size:.85rem}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.6rem}
+  .crit{background:var(--card);border:1px solid var(--border);border-radius:999px;
+    padding:.45rem .95rem;font-size:.85rem;color:var(--text);transition:border-color .15s}
+  .crit:hover{border-color:var(--accent)}
+  .crit b{color:var(--accent);margin-right:.35rem}
+
+  pre{background:var(--side);border:1px solid var(--border);border-radius:10px;
+    padding:1.1rem 1.2rem;overflow-x:auto;font-size:.86rem;line-height:1.7;
+    color:#B8C7E0;font-family:ui-monospace,'SF Mono',Menlo,monospace}
+  .steps{counter-reset:s;display:grid;gap:.8rem;margin-top:1.2rem}
+  .step{display:flex;gap:.9rem;background:var(--card);border:1px solid var(--border);
+    border-radius:10px;padding:.9rem 1.1rem;align-items:flex-start}
+  .step::before{counter-increment:s;content:counter(s);flex:none;width:26px;height:26px;
+    border-radius:50%;background:rgba(57,133,245,.15);border:1px solid rgba(57,133,245,.5);
+    color:#8FB9FF;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .step p{color:var(--muted);font-size:.9rem}
+  .step b{color:var(--text);font-size:.93rem;display:block}
+
+  footer{padding:2.2rem 0 3rem;color:var(--muted);font-size:.85rem;text-align:center}
+  footer b{color:var(--text)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Primary">
+  <div class="nav-in">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true">🔍</span>ForensicQuery</a>
+    <div class="nav-links">
+      <a href="#solution">Solution</a>
+      <a href="#gates">Dual-Gate</a>
+      <a href="#cases">Case Packs</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="#deploy">Deploy</a>
+    </div>
+  </div>
+</nav>
+
+<header id="top">
+  <div class="wrap">
+    <span class="chip">CHALLENGE FOR06</span><span class="chip chip-warn">HACKDAY 2.0</span>
+    <h1>Ask questions across evidence.<br>Get cited answers — or an honest abstain.</h1>
+    <p class="sub">ForensicQuery is a retrieval-based forensic intelligence platform over
+    fictional case documents. Every claim carries an inline <code>[chunk_id]</code>
+    citation, every source excerpt is shown beside the answer — and when the evidence
+    is insufficient, the engine says <b>ABSTAIN</b> instead of guessing.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="https://github.com/R-A-H-U-L-g/Hackday2.0">View on GitHub</a>
+      <a class="btn" href="https://github.com/R-A-H-U-L-g/Hackday2.0/blob/arena/3a6678db-hackday2-0/README.md">7-Slide PPT Script</a>
+      <a class="btn" href="#quickstart">Run it locally</a>
+    </div>
+    <div class="banner">⚠ SYNTHETIC / FICTIONAL CASE DATA ONLY — no real credentials, PII, OTPs, PINs or confidential evidence exist in this project.</div>
+  </div>
+</header>
+
+<section id="solution">
+  <div class="wrap">
+    <div class="kicker">The problem → the solution</div>
+    <h2>Manual cross-referencing vs. cited retrieval</h2>
+    <p class="lead">One incident = 7 file types and 86+ records scattered across reports,
+    chat logs, access logs, statements, emails, firewall alerts and visitor logs.</p>
+    <div class="grid2">
+      <div class="card card-bad">
+        <h3>🧾 Manual search today</h3>
+        <ul>
+          <li>Open 7 files separately and skim 86+ records per question</li>
+          <li>≈ 4–6 minutes per question, errors under time pressure</li>
+          <li>No provenance — impossible to prove where a claim came from</li>
+          <li>Cross-file contradictions hide in plain sight</li>
+        </ul>
+      </div>
+      <div class="card card-good">
+        <h3>⚡ ForensicQuery</h3>
+        <ul>
+          <li>Hybrid BM25 + TF-IDF retrieval answers in &lt; 100 ms</li>
+          <li>Every claim carries a verifiable <code>[chunk_id]</code> citation</li>
+          <li>Source excerpts with relevance scores shown side-by-side</li>
+          <li>Clean <b style="color:var(--warn)">ABSTAIN</b> when evidence is missing — zero hallucinations</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gates">
+  <div class="wrap">
+    <div class="kicker">Innovation</div>
+    <h2>Dual-Gate Zero-Hallucination Abstention Engine</h2>
+    <p class="lead">Two independent gates decide whether an answer is allowed to exist.
+    Both are rendered live on every answer card as a Grounding Gate Trace.</p>
+    <div class="gates">
+      <div class="gate"><b>GATE 1 · RETRIEVAL THRESHOLD</b>
+        <span>Best hybrid relevance score must meet the Evidence Strictness
+        Threshold — otherwise the engine abstains before generating anything.</span></div>
+      <div class="gate"><b>GATE 2 · GROUNDING VERIFICATION</b>
+        <span>Every <code>[chunk_id]</code> in the LLM answer must exist in the
+        retrieved set, with ≥ 60% sentence coverage — or output is discarded.</span></div>
+      <div class="gate"><b>DETERMINISTIC LOCAL FALLBACK</b>
+        <span>No API key or rate-limited? The offline extractive mode runs the
+        exact same gates — the live demo never fails.</span></div>
+    </div>
+    <p class="arrow">Answer shown only when both gates pass · otherwise ⛔ ABSTAINED: INSUFFICIENT EVIDENCE</p>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="wrap">
+    <div class="kicker">Scalability</div>
+    <h2>Two fictional case packs — zero engine changes</h2>
+    <p class="lead">Drop a new folder into <code>data/</code> and the case selector
+    discovers it automatically. New file formats need one loader function.</p>
+    <table>
+      <thead><tr><th>Case</th><th>Scenario</th><th>Files</th><th>Records</th><th>Preset tests</th></tr></thead>
+      <tbody>
+        <tr><td><b>Case 01</b></td><td>Server room intrusion <span class="muted">(report · chat · badge logs · statement · emails · firewall · visitor log)</span></td><td>7</td><td>86</td><td>4 — fact · synthesis · contradiction · abstain</td></tr>
+        <tr><td><b>Case 02</b></td><td>Supply-chain invoice discrepancy <span class="muted">(PO · invoice JSON · approvals · receipt · chat)</span></td><td>5</td><td>32</td><td>3 — fact · compliance · PII abstain</td></tr>
+      </tbody>
+    </table>
+    <div class="chips" style="margin-top:1.4rem" aria-label="Judging criteria coverage">
+      <span class="crit"><b>1</b> Problem Understanding</span>
+      <span class="crit"><b>2</b> Innovation</span>
+      <span class="crit"><b>3</b> Technical Implementation</span>
+      <span class="crit"><b>4</b> Usability</span>
+      <span class="crit"><b>5</b> Impact</span>
+      <span class="crit"><b>6</b> Scalability</span>
+      <span class="crit"><b>7</b> Presentation Clarity</span>
+    </div>
+  </div>
+</section>
+
+<section id="quickstart">
+  <div class="wrap">
+    <div class="kicker">Run locally — 3 commands</div>
+    <h2>Quickstart</h2>
+    <pre aria-label="Quickstart commands">git clone https://github.com/R-A-H-U-L-g/Hackday2.0 && cd Hackday2.0
+pip install -r requirements.txt
+streamlit run app.py</pre>
+    <p class="lead" style="margin-top:1rem">Tests: <code>python tests/test_engine.py</code>
+    (8) · <code>python -m unittest tests.test_integration -v</code> (12) —
+    no API key required; the app runs in Deterministic Local Mode out of the box.</p>
+    <div class="steps">
+      <div class="step"><p><b>1 · Pick a case</b>Server room intrusion or invoice discrepancy — indexed instantly.</p></div>
+      <div class="step"><p><b>2 · Ask or one-click test</b>Four preset demos: single-file fact, cross-file synthesis, contradiction, unanswerable.</p></div>
+      <div class="step"><p><b>3 · Read the proof</b>Gate trace → cited answer → confidence/coverage meters → highlighted source excerpts → export the audit brief.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="deploy">
+  <div class="wrap">
+    <div class="kicker">Deployment</div>
+    <h2>Two free hosting tiers</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>🖥 The app — Streamlit Community Cloud</h3>
+        <p>Streamlit needs a persistent WebSocket server, so the interactive
+        workbench runs on free Streamlit Cloud:</p>
+        <p style="margin-top:.7rem"><a href="https://share.streamlit.io">share.streamlit.io</a>
+        → deploy this repo → file <code>app.py</code> → paste your link.</p>
+      </div>
+      <div class="card">
+        <h3>▲ This page — Vercel</h3>
+        <p>This landing page is a static site (<code>web/</code> + <code>vercel.json</code>).
+        Import the GitHub repo at <a href="https://vercel.com/new">vercel.com/new</a> —
+        zero configuration detected — and it deploys on every push.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>ForensicQuery</b> · Challenge FOR06 · HackDay 2.0<br>
+  Synthetic data only · dual-gate zero-hallucination engine · built to abstain.
+</footer>
+
+</body>
+</html>

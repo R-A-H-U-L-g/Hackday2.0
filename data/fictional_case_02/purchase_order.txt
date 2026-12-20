@@ -1,0 +1,17 @@
+NORTHWIND PROCUREMENT — PURCHASE ORDER (100% FICTIONAL SAMPLE · HackDay 2.0 FOR06)
+PO Number: PO-8821 · Buyer: Vantage Systems (fictional) · Vendor: Northwind Components Ltd (fictional)
+Issued: 2026-02-28 · Buyer contact: Anika Rao, Procurement Lead
+
+1. ORDER DETAILS
+500 units of Thermal Sensor TX-9 at unit price USD 42.00, line total USD 21,000.00. Standard delivery: 10 business days to the Building C loading bay. Partial deliveries must be declared by the carrier at drop-off.
+
+2. PRICE AND TERMS
+The unit price of USD 42.00 is valid for 90 days from issue. Any price change requires a written change order signed by both parties before an invoice is issued. Payment terms are Net 30 from date of goods receipt, not from invoice date.
+
+3. ACCEPTANCE RULE
+Warehouse must receive and count the goods before any invoice against this purchase order can be approved. Short shipments are recorded on the goods receipt and settled by credit note in the next cycle.
+
+4. CONTACTS AND SCOPE
+Procurement lead: Anika Rao. Accounts payable clerk: Tom Beckett. Warehouse supervisor on duty: Sam Okafor. This purchase order covers the sensor units only — no handling surcharges, expedited fees, or freight add-ons are authorised under PO-8821.
+
+— END OF PURCHASE ORDER —

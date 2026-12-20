@@ -1,0 +1,11 @@
+# SYNTHETIC / FICTIONAL DATA ONLY — invented for HackDay 2.0 Challenge FOR06; no real people, vendors or payments exist.
+timestamp,actor,role,action,invoice,amount_usd,note
+2026-03-11 09:14:02,Tom Beckett,Accounts Payable,RECEIVED,INV-4471,23750.00,invoice received from vendor portal
+2026-03-11 09:31:40,Tom Beckett,Accounts Payable,MATCHED,INV-4471,23750.00,three-way match attempted against PO-8821
+2026-03-11 10:02:15,Anika Rao,Procurement Lead,APPROVED,INV-4471,23750.00,approved before goods receipt existed
+2026-03-11 10:04:51,Tom Beckett,Accounts Payable,FLAGGED,INV-4471,23750.00,unit price 47.50 vs PO 42.00 variance 5.50 per unit
+2026-03-12 08:47:33,Anika Rao,Procurement Lead,OVERRIDDEN,INV-4471,23750.00,override approved without written change order
+2026-03-12 11:19:07,Tom Beckett,Accounts Payable,PAID,INV-4471,23750.00,payment released to vendor
+2026-03-12 14:26:45,Tom Beckett,Accounts Payable,RECEIVED,INV-4471-B,850.00,surcharge invoice received
+2026-03-13 09:05:12,warehouse-bot,System,HOLD,INV-4471-B,850.00,goods receipt shows 450 of 500 units received
+2026-03-13 09:06:40,Tom Beckett,Accounts Payable,ON_HOLD,INV-4471-B,850.00,surcharge held; not on PO-8821

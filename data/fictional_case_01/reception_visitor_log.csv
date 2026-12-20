@@ -1,0 +1,9 @@
+# SYNTHETIC / FICTIONAL DATA ONLY — invented for HackDay 2.0 Challenge FOR06; no real visitors, hosts or companies exist.
+timestamp,location,visitor_name,visitor_badge,host_employee,purpose,check_out,notes
+2026-03-14 08:12:04,Reception desk,Courier pickup desk,BADGE-TEMP-01,Reception,Document pickup,08:20:11,signature on paper sheet
+2026-03-14 09:15:33,Reception desk,Mara Voss,VIS-0219,Anika Rao,Supplier sample drop,09:41:02,left sample box at front desk
+2026-03-14 11:58:47,Reception desk,Ilya Petrov,VIS-0224,Facilities,HVAC inspection,13:05:19,plant room access only
+2026-03-14 14:32:10,Reception desk,Door-to-door surveyor,BADGE-TEMP-02,None,Unrelated visit refused,14:33:05,turned away at desk
+2026-03-14 16:47:52,Reception desk,Nora Lindqvist,VIS-0228,Facilities,NVR fan unit delivery,17:02:40,delivered fan unit for ticket NVR-882
+2026-03-14 20:35:18,Reception desk,Unnamed facilities contractor,VIS-0231,IT bay,Network panel job in IT bay,21:10:27,company name field left blank on sign-in sheet
+2026-03-14 22:05:44,Reception desk,Sam Okafor,VIS-0235,Warehouse,Loading bay paperwork,22:05:50,staff sign-in for late paperwork only
