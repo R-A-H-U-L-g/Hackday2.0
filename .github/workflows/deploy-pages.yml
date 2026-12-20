@@ -27,6 +27,12 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Stage engine and case data into the site
+        run: |
+          cp rag_engine.py web/rag_engine.py
+          cp -r data web/data
+          find data -type f | LC_ALL=C sort > web/MANIFEST.txt
+
       - name: Upload landing page (web/)
         uses: actions/upload-pages-artifact@v3
         with:

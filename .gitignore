@@ -11,3 +11,8 @@ __pycache__/
 
 # Runtime artifacts (uploaded evidence during a demo)
 data/_uploads/
+
+# Staged copies for local GitHub Pages testing (CI copies them into web/)
+/web/data/
+/web/rag_engine.py
+/web/MANIFEST.txt
