@@ -308,6 +308,12 @@ p, li { line-height: 1.6; color: var(--text); }
     transition: border-color .15s ease;
 }
 .fq-excerpt-cited { border-left-color: var(--ok); }
+.fq-ex-line { margin: .32rem 0; }
+.fq-ex-title { font-weight: 700; letter-spacing: .03em; margin: .15rem 0 .5rem; color: var(--text); }
+.fq-ex-sec {
+    font-weight: 700; font-size: .78rem; letter-spacing: .09em;
+    text-transform: uppercase; color: #8FB9FF; margin: .75rem 0 .3rem;
+}
 .fq-tag {
     display: inline-block; font-size: .71rem; font-weight: 700;
     background: var(--side); color: var(--muted); border: 1px solid var(--border);
@@ -360,6 +366,80 @@ def _highlight(text: str, query: str) -> str:
         esc = re.sub(rf"(?<![\w>])({re.escape(word)})(?![\w<])",
                      r"<mark>\1</mark>", esc, flags=re.I)
     return esc
+
+
+def _fmt_excerpt(text: str, query: str) -> str:
+    """Presentation only: turn flattened evidence into scannable points.
+
+    Splits on ' · ' (parenthesis-aware) so titles, numbered sections and
+    `Label: value` rows render as clear lines instead of one run-on block.
+    """
+
+    def segments(line: str) -> list[str]:
+        out: list[str] = []
+        cur: list[str] = []
+        depth = 0
+        i = 0
+        while i < len(line):
+            c = line[i]
+            if c == "(":
+                depth += 1
+            elif c == ")":
+                depth = max(0, depth - 1)
+            elif c == "·" and depth == 0 and i > 0 and i + 1 < len(line) \
+                    and line[i - 1] == " " and line[i + 1] == " ":
+                out.append("".join(cur))
+                cur = []
+                i += 2
+                continue
+            cur.append(c)
+            i += 1
+        out.append("".join(cur))
+        return [s.strip() for s in out if s.strip()]
+
+    def is_title(s: str) -> bool:
+        letters = [ch for ch in s if ch.isalpha()]
+        return (8 <= len(s) <= 120 and len(letters) >= 8
+                and sum(ch.isupper() for ch in letters) / len(letters) >= 0.72)
+
+    rows: list[str] = []
+
+    def emit(seg: str, depth: int = 0) -> None:
+        if not seg or depth > 3:
+            return
+        # Numbered section head glued to its body (flattened newlines).
+        m = re.match(r"^(\d+\.\s+[A-Z][A-Z\s&/-]{2,})\s+([A-Za-z0-9].+)$", seg)
+        if m:
+            rows.append(f'<div class="fq-ex-sec">'
+                        f'{_highlight(m.group(1).strip(), query)}</div>')
+            emit(m.group(2).strip(), depth + 1)
+            return
+        # All-caps title glued to the first `Label: value` row.
+        m = re.match(r"^(.{8,120}?)\s+([A-Za-z][A-Za-z0-9 /&'(-]{0,42}:\s+.+)$",
+                     seg)
+        if m and is_title(m.group(1)):
+            rows.append(f'<div class="fq-ex-title">'
+                        f'{_highlight(m.group(1), query)}</div>')
+            emit(m.group(2).strip(), depth + 1)
+            return
+        if re.fullmatch(r"\d+\.\s+[A-Z][A-Z\s&/-]{2,}", seg):
+            rows.append(f'<div class="fq-ex-sec">{_highlight(seg, query)}</div>')
+            return
+        if is_title(seg):
+            rows.append(f'<div class="fq-ex-title">{_highlight(seg, query)}</div>')
+            return
+        m = re.fullmatch(r"([A-Za-z][A-Za-z0-9 /&'(-]{0,42}):\s+(.+)", seg)
+        if m:
+            rows.append('<div class="fq-ex-line"><b>'
+                        + _highlight(m.group(1), query) + ":</b> "
+                        + _highlight(m.group(2), query) + "</div>")
+            return
+        rows.append(f'<div class="fq-ex-line">• {_highlight(seg, query)}</div>')
+
+    for raw in (text.splitlines() or [text]):
+        for seg in segments(raw):
+            emit(seg)
+    return "".join(rows) or f'<div class="fq-ex-line">• {_highlight(text, query)}</div>'
 
 
 def _chip_repl(match: re.Match) -> str:
@@ -785,7 +865,7 @@ if result is not None:
                 )
                 st.markdown(
                     f'<div class="fq-excerpt{" fq-excerpt-cited" if ex["cited"] else ""}">'
-                    f'{_highlight(ex["text"], query)}</div>',
+                    f'{_fmt_excerpt(ex["text"], query)}</div>',
                     unsafe_allow_html=True,
                 )
     else:

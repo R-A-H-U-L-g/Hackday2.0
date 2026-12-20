@@ -68,6 +68,73 @@ function highlight(text, query) {
   return safe.replace(re, "<mark>$1</mark>");
 }
 
+/* -------------------------------------------------- excerpt presentation */
+/* Parenthesis-aware split on " · " so metadata rows stay intact. */
+function splitSegments(line) {
+  const out = [];
+  let cur = "", depth = 0;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === "(") depth++;
+    else if (c === ")") depth = Math.max(0, depth - 1);
+    else if (c === "·" && depth === 0 && line[i - 1] === " " && line[i + 1] === " ") {
+      out.push(cur); cur = ""; i++; continue;
+    }
+    cur += c;
+  }
+  out.push(cur);
+  return out.map((s) => s.trim()).filter(Boolean);
+}
+
+function isTitle(seg) {
+  const letters = seg.match(/[a-zA-Z]/g) || [];
+  return seg.length >= 8 && seg.length <= 120 && letters.length >= 8 &&
+    letters.filter((c) => c === c.toUpperCase()).length / letters.length >= 0.72;
+}
+
+/* Render flattened evidence as scannable points: title, section heads,
+ * bold `Label: value` rows, bullet lines. Presentation only. */
+function emitSeg(seg, rows, query, depth) {
+  if (!seg || depth > 3) return;
+  // Numbered section head glued to its body (flattened newlines).
+  let m = seg.match(/^(\d+\.\s+[A-Z][A-Z\s&/-]{2,})\s+([A-Za-z0-9].+)$/);
+  if (m) {
+    rows.push('<div class="ex-sec">' + highlight(m[1].trim(), query) + "</div>");
+    emitSeg(m[2].trim(), rows, query, depth + 1);
+    return;
+  }
+  // All-caps title glued to the first `Label: value` row.
+  m = seg.match(/^(.{8,120}?)\s+([A-Za-z][A-Za-z0-9 /&'(-]{0,42}:\s+.+)$/);
+  if (m && isTitle(m[1])) {
+    rows.push('<div class="ex-title">' + highlight(m[1], query) + "</div>");
+    emitSeg(m[2].trim(), rows, query, depth + 1);
+    return;
+  }
+  if (/^\d+\.\s+[A-Z][A-Z\s&/-]{2,}$/.test(seg)) {
+    rows.push('<div class="ex-sec">' + highlight(seg, query) + "</div>");
+    return;
+  }
+  if (isTitle(seg)) {
+    rows.push('<div class="ex-title">' + highlight(seg, query) + "</div>");
+    return;
+  }
+  m = seg.match(/^([A-Za-z][A-Za-z0-9 /&'(-]{0,42}):\s+(.+)$/);
+  if (m) {
+    rows.push('<div class="ex-line"><b>' + highlight(m[1], query) +
+      ":</b> " + highlight(m[2], query) + "</div>");
+    return;
+  }
+  rows.push('<div class="ex-line">• ' + highlight(seg, query) + "</div>");
+}
+
+function formatExcerpt(text, query) {
+  const rows = [];
+  for (const raw of String(text).split(/\r?\n/)) {
+    for (const seg of splitSegments(raw)) emitSeg(seg, rows, query, 0);
+  }
+  return rows.join("") || '<div class="ex-line">• ' + highlight(text, query) + "</div>";
+}
+
 /* Citations [ID-NN] -> styled chips (input already escaped). */
 function citeChips(escaped) {
   return escaped.replace(
@@ -235,7 +302,7 @@ function renderResult(r) {
       (e.cited ? '<span class="cited-badge">CITED</span>' : "") +
       '<span class="score">' + Number(e.score).toFixed(3) + "</span></div>";
     return '<div class="ex">' + top +
-      '<div class="ex-text">' + highlight(e.text || "", $("q").value) + "</div></div>";
+      '<div class="ex-text">' + formatExcerpt(e.text || "", $("q").value) + "</div></div>";
   }).join("");
 
   const stats = r.stats || {};
